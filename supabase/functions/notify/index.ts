@@ -25,6 +25,11 @@ const TEXT: Record<string, (n: string) => string> = {
   tache: n => `${n} t'a confié une tâche`,
   mot: n => `${n} a fini le mot du jour. À toi !`,
   joined: n => `${n} a rejoint votre couple 🎉`,
+  duel: n => `${n} t'a lancé un duel à distance 🎲`,
+  duelAns: n => `${n} a répondu à votre duel, viens voir !`,
+  daily: n => `${n} a fait le défi du jour. À toi !`,
+  dailyDone: n => `${n} a fini le défi du jour : vos réponses sont dévoilées`,
+  capOpened: n => `${n} a ouvert ta capsule 💌`,
 };
 
 Deno.serve(async (req) => {

@@ -144,12 +144,19 @@ begin
           val := jsonb_set(val, array[f, o::text], '{"hidden":true}');
         end if;
       end;
+    elsif r.k like 'a:duels/%' then
+      if jsonb_typeof(val -> 'a' -> o) = 'array' then
+        val := jsonb_set(val, array['a', o::text], (select coalesce(jsonb_agg(
+                 case when coalesce(val -> 'a' -> u -> (e.i - 1)::int, 'null'::jsonb) = 'null'::jsonb
+                           and e.x <> 'null'::jsonb then '{"h":1}'::jsonb else e.x end order by e.i), '[]')
+                 from jsonb_array_elements(val -> 'a' -> o) with ordinality e(x, i)));
+      end if;
     elsif r.k like 'l:cadeaux/%' then
       if (val ->> 'for')::int = u then continue; end if;
     elsif r.k like 'a:capsules/%' then
       if coalesce((val ->> 'to')::int, -1) in (u, 2) and coalesce((val ->> 'from')::int, -1) <> u
-         and not coalesce((val ->> 'opened')::boolean, false) and val ->> 'mode' = 'date'
-         and (val ->> 'date')::date > (now() at time zone 'Europe/Paris')::date then
+         and not coalesce((val ->> 'opened')::boolean, false)
+         and (val ->> 'mode' <> 'date' or (val ->> 'date')::date > (now() at time zone 'Europe/Paris')::date) then
         val := (val - 'msg' - 'vid') || '{"msg":"","masked":true}';
       end if;
     end if;
@@ -179,6 +186,8 @@ begin
         nv := jsonb_set(nv, array['e', o::text], st -> 'e' -> o);
       elsif kv.key like 'a:capsules/%' and nv ? 'masked' then
         nv := st;
+      elsif kv.key like 'a:duels/%' and jsonb_typeof(nv -> 'a') = 'array' then
+        nv := jsonb_set(nv, array['a', o::text], coalesce(st -> 'a' -> o, '[]'::jsonb));
       end if;
     end if;
     insert into items(couple_id, k, v, deleted, updated_at)

@@ -263,8 +263,8 @@ function seed(){
 const CFG=window.ND_CONFIG||{};
 const CLOUD=!!(CFG.url&&CFG.key&&window.supabase&&window.supabase.createClient)&&(()=>{try{return localStorage.getItem("nd-mode")!=="demo"}catch(e){return true}})();
 const sb=CLOUD?window.supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true}}):null;
-const COLLS=["busy","ideas","moments","tasks","bets","bons","souvenirs","capsules","dates","league","hotLog","thumbs","chooser"];
-function emptyD(){return {v:2,names:["Moi","Partenaire"],me:0,code:"",sample:false,busy:[],ideas:[],moments:[],checkin:{},tasks:[],lists:{courses:[],films:[],restos:[],cadeaux:[]},thumbs:[],scores:{qui:[],connais:[],trend:[]},word:null,bets:[],bons:[],souvenirs:[],capsules:[],dates:[],league:[],chooser:[],envies:[null,null],hotLog:[],seen:{}}}
+const COLLS=["busy","ideas","moments","tasks","bets","bons","souvenirs","capsules","dates","league","hotLog","thumbs","chooser","duels"];
+function emptyD(){return {duels:[],v:2,names:["Moi","Partenaire"],me:0,code:"",sample:false,busy:[],ideas:[],moments:[],checkin:{},tasks:[],lists:{courses:[],films:[],restos:[],cadeaux:[]},thumbs:[],scores:{qui:[],connais:[],trend:[]},word:null,bets:[],bons:[],souvenirs:[],capsules:[],dates:[],league:[],chooser:[],envies:[null,null],hotLog:[],seen:{}}}
 function flatten(x){
   const f={};
   COLLS.forEach(c=>(x[c]||[]).forEach(it=>{if(!it.id)it.id=uid();f[`a:${c}/${it.id}`]=it}));
@@ -294,6 +294,7 @@ if(CLOUD){try{C=JSON.parse(localStorage.getItem("nd-cloud"))}catch(e){}D=C&&C.me
 else{try{D=JSON.parse(localStorage.getItem("nousdeux"))}catch(e){}if(!D||D.v!==2)D=seed()}
 if(!D.envies)D.envies=[null,null];
 if(!D.hotLog)D.hotLog=[];
+if(!D.duels)D.duels=[];
 const J=JSON.stringify;
 const keepCache=()=>{if(!C)return;try{C.local=flatten(D);localStorage.setItem("nd-cloud",J(C))}catch(e){}};
 const ownKey=k=>/^(a|l):/.test(k)||(/^(ev|ck|w):/.test(k)&&k.endsWith(":"+D.me));
@@ -427,6 +428,7 @@ function vToday(){
   ${hv.length?`<section class="card" style="border:3px solid var(--acc)"><h3>Semaine chargée pour ${hv.map(N).join(" et ")}</h3><p class="muted small">${hv.includes(ME())?`${N(OT())} voit tes besoins et peut prendre le relais.`:`Petit geste du jour : ${GESTES[new Date().getDate()%GESTES.length].toLowerCase()}.`}</p><button class="btn sm ghost" data-act="go" data-v="checkin">Voir le check-in</button></section>`:""}
   ${s?`<section class="slot pop"><p class="when">Prochain créneau libre à deux · ${fr(s.date,{weekday:"long",day:"numeric"})} de ${fromMin(s.s)} à ${fromMin(s.e)}</p><p class="what">${idea?esc(idea.t):"Rien dans votre banque d'idées pour ce créneau"}</p>${idea?`<p class="meta">${Math.round(idea.dur/60*10)/10} h · ${["gratuit","petit budget","on se fait plaisir"][idea.b]} · ${idea.io==="in"?"à l'intérieur":"dehors"}</p>`:""}<div class="row">${idea?`<button class="btn grow" data-act="plan" data-date="${s.date}" data-s="${s.s}" data-idea="${idea.id}">On le fait</button>`:""}<button class="btn ghost" data-act="go" data-v="agenda">Autres créneaux</button></div></section>`:`<section class="card"><h3>Aucun créneau libre à deux cette semaine</h3><p class="muted small">Regardez l'agenda pour libérer un moment.</p></section>`}
   ${next?`<section class="card"><div class="spread"><div><p class="muted small">Prévu</p><h3>${esc(next.t)}</h3><p class="small">${fr(next.date,{weekday:"long",day:"numeric",month:"long"})} · ${next.s.replace(":","h")}</p></div><button class="btn sm ghost" data-act="momentDone" data-id="${next.id}">C'est fait</button></div></section>`:""}
+  ${(()=>{const du=getDaily(false),m=du?nAns(du,ME()):0,o=du?nAns(du,OT()):0,st=streak();if(m>=3&&o>=3)return "";return `<section class="card"><div class="spread"><div><p class="muted small">Défi du jour${st?` · série de ${st} 🔥`:""}</p><h3>${m>=3?`En attente de ${N(OT())}`:o>=3?`${N(OT())} a répondu, à toi !`:"3 questions pour vous deux"}</h3><p class="small muted">Toi ${m}/3 · ${N(OT())} ${o}/3</p></div><button class="btn sm" data-act="rdDaily">${m>=3?"Voir":"Jouer"}</button></div></section>`})()}
   <div class="grid2">
     <button class="card tile" style="grid-template-columns:1fr" data-act="go" data-v="checkin"><div><b>Check-in</b><span>${mine?(c[OT()]?"Vos réponses sont prêtes":"En attente de "+N(OT())):"2 minutes pour ta semaine"}</span></div></button>
     <button class="card tile" style="grid-template-columns:1fr" data-act="go" data-v="word"><div><b>Mot du jour</b><span>${wm.done?(wm.won?`Trouvé en ${wm.g.length}`:"Raté"):wm.g.length?`En cours · ${wm.g.length}/6`:"Pas encore joué"}${ws.p[OT()].done?` · ${N(OT())} : ${ws.p[OT()].won?ws.p[OT()].g.length:"×"}`:""}</span></div></button>
@@ -490,6 +492,8 @@ function vCheckin(){
 function vGames(){
   const ws=wordState();
   return `${head("Jeux")}
+  ${remoteSection()}
+  <h2 class="onbg" style="margin-top:6px">Ensemble</h2>
   <section class="slot pop"><p class="when">Jeu du jour</p><p class="what">Le mot du jour</p><p class="meta">Le même mot pour vous deux. Celui qui le trouve en moins d'essais gagne.</p><div class="row"><button class="btn grow" data-act="go" data-v="word">${ws.p[ME()].done?"Voir le résultat":"Jouer"}</button></div></section>
   <h2 class="onbg" style="margin-top:6px">À deux</h2>
   ${tile("dice","#ffd23f","Qui de nous deux ?",`8 questions parmi ${QUI.length}, en 5 thèmes`,"quiPick")}
@@ -795,6 +799,50 @@ function vEnvies(){
   return `${h}<div class="spicy"><section class="card pop"><h2>Ce qui vous tente</h2><p class="muted" style="margin-top:6px">${ENVIES.length} envies. Chacun répond en secret : oui, peut-être ou non. À la fin, l'appli montre seulement ce qui vous tente tous les deux. Les « non » restent cachés pour toujours.</p>${E[1-first]?`<p class="small">${N(1-first)} a déjà répondu.</p>`:""}<button class="btn full" style="margin-top:14px" data-act="envStart" data-p="${first}">${N(first)} commence</button></section></div>`;
 }
 
+/* ---------- jeux à distance : défi du jour et duels ---------- */
+const CAP_PRESETS=["Quand tu doutes de toi","Quand je te manque","Quand tu stresses","Quand tu as besoin de rire","Après une dispute","Avant un exam","Quand tu n'arrives pas à dormir","Un jour de pluie"];
+function rng(seed){let t=seed>>>0;return()=>{t+=0x6D2B79F5;let r=Math.imul(t^t>>>15,1|t);r^=r+Math.imul(r^r>>>7,61|r);return((r^r>>>14)>>>0)/4294967296}}
+function dailyQs(date){const r=rng([...date].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7)),q=QUI[Math.floor(r()*QUI.length)],c=CONNAIS[Math.floor(r()*CONNAIS.length)],t=TREND[Math.floor(r()*TREND.length)];return [{q,o:null},{q:c[0],o:c[1],s:Math.floor(r()*2)},{q:t[0],o:t[1]}]}
+const dailyId=d=>"day-"+d;
+function getDaily(create){let du=D.duels.find(x=>x.id===dailyId(TODAY));if(!du&&create){du={id:dailyId(TODAY),kind:"daily",qs:dailyQs(TODAY),by:ME(),at:Date.now(),a:[[],[]]};D.duels.push(du)}return du}
+const nAns=(du,p)=>((du&&du.a&&du.a[p])||[]).filter(v=>v!=null).length;
+const isDone=(du,p)=>nAns(du,p)>=du.qs.length;
+const bothDone=du=>du&&isDone(du,0)&&isDone(du,1);
+function streak(){let n=0,d=new Date();const today=D.duels.find(x=>x.id===dailyId(TODAY));if(!bothDone(today))d=addDays(d,-1);for(;;){const du=D.duels.find(x=>x.id===dailyId(iso(d)));if(!bothDone(du))break;n++;d=addDays(d,-1)}return n}
+const DK={daily:"Défi du jour",qui:"Qui de nous deux ?",connais:"Tu me connais ?",trend:"Questions absurdes"};
+const qText=(du,q)=>q.s!=null?q.q.replace("{X}",D.names[q.s])+" ?":q.q;
+const ansLabel=(q,v)=>typeof v!=="number"?"…":q.o?q.o[v]:D.names[v];
+function duelLine(du){const m=nAns(du,ME()),o=nAns(du,OT()),n=du.qs.length;
+  if(m>=n&&o>=n){const sc=du.qs.filter((q,i)=>du.a[0][i]===du.a[1][i]).length;return `Terminé · ${sc}/${n} ${du.kind==="connais"?"bien devinées":"synchro"}`}
+  return `Toi ${m}/${n} · ${N(OT())} ${o}/${n}${m<n?"":` · en attente de ${N(OT())}`}`}
+function remoteSection(){
+  const du=getDaily(false),m=du?nAns(du,ME()):0,o=du?nAns(du,OT()):0,st=streak();
+  const others=D.duels.filter(x=>x.kind!=="daily"&&(!bothDone(x)||Date.now()-x.at<3*864e5)).sort((a,b)=>b.at-a.at);
+  return `<h2 class="onbg" style="margin-top:6px">À distance, chacun sur son téléphone</h2>
+  <section class="slot pop"><p class="when">Défi du jour${st?` · série de ${st} jour${st>1?"s":""}`:""}</p><p class="what">3 questions pour la journée</p><p class="meta">${!du?`Chacun répond quand il veut. Les réponses se dévoilent quand vous avez répondu tous les deux.`:`Toi ${m}/3 · ${N(OT())} ${o}/3${m>=3&&o<3?` · en attente de ${N(OT())}`:""}`}</p><div class="row"><button class="btn grow" data-act="rdDaily">${m>=3?"Voir nos réponses":m?"Continuer":"Jouer"}</button></div></section>
+  <section class="card"><div class="spread"><h3>Duels à distance</h3><button class="btn sm" data-act="rdNew">+ Lancer</button></div>
+  <ul class="items">${others.map(x=>`<li><div class="t"><b>${DK[x.kind]}${x.theme?` · ${esc((QUI_THEMES.find(t=>t[0]===x.theme)||["",""])[1])}`:""}</b><br><span class="small muted">${x.by===ME()?"Lancé par toi":"Lancé par "+N(x.by)} · ${duelLine(x)}</span></div><button class="btn sm ${nAns(x,ME())<x.qs.length?"":"ghost"}" data-act="rdOpen" data-id="${x.id}">${nAns(x,ME())<x.qs.length?"Jouer":"Voir"}</button></li>`).join("")||`<li class="muted small">Lance un duel : ${N(OT())} reçoit une notification et répond quand il ou elle veut, sur son téléphone.</li>`}</ul></section>`;
+}
+function vRduel(){
+  const du=D.duels.find(x=>x.id===S.rd);if(!du)return vGames();
+  const me=ME(),n=du.qs.length,h=`${head(DK[du.kind],"games")}<div class="prog">${du.qs.map((_,i)=>`<span class="${du.a[me][i]!=null?"on":""}"></span>`).join("")}</div>`;
+  if(S.rdShow!=null){const i=S.rdShow,q=du.qs[i],mv=du.a[me][i],ov=du.a[OT()][i],rev=typeof ov==="number",ok=mv===ov;
+    const lab=q.s!=null?(q.s===me?[`Ta réponse`,`${N(OT())} a deviné`]:[`Tu as deviné`,`${N(q.s)} a répondu`]):[`Toi`,N(OT())];
+    return `${h}<section class="card pop"><p class="q" style="margin-top:0">${esc(qText(du,q))}</p>${rev?`<p class="verdict ${ok?"ok":"no"}">${ok?(q.s!=null?"Bien vu !":"Synchro !"):(q.s!=null?"Raté !":"Pas d'accord")}</p>`:""}
+    <div class="grid2"><div class="ans"><small>${lab[0]}</small><strong>${esc(ansLabel(q,mv))}</strong></div><div class="ans"><small>${lab[1]}</small><strong>${rev?esc(ansLabel(q,ov)):ov?"Dévoilement…":"Pas encore"}</strong></div></div>
+    ${rev?"":ov?`<p class="small muted" style="text-align:center">${N(OT())} a déjà répondu, sa réponse arrive…</p>`:`<p class="small muted" style="text-align:center">Réponse enregistrée. Tu verras celle de ${N(OT())} dès qu'il ou elle aura répondu.</p>`}
+    <button class="btn full" data-act="rdNext">${du.a[me].filter(v=>v!=null).length>=n?"Voir le récap":"Question suivante"}</button></section>`}
+  const i=du.qs.findIndex((_,k)=>du.a[me][k]==null);
+  if(i<0){const both=isDone(du,OT()),sc=du.qs.filter((q,k)=>du.a[0][k]===du.a[1][k]).length;
+    return `${h}<section class="card pop" style="text-align:center"><div class="duo">${pf(0,72)}<div class="r">${pf(1,72)}</div></div>${both?`<div class="big">${sc}/${n}</div><p style="font-weight:700">${du.kind==="connais"?"bien devinées":"réponses synchro"}</p>`:`<h2 style="margin-top:8px">C'est envoyé</h2><p class="muted">${N(OT())} a répondu à ${nAns(du,OT())}/${n}. Tu recevras le résultat quand il ou elle aura fini.</p>`}</section>
+    <section class="card"><ul class="items">${du.qs.map((q,k)=>{const ov=du.a[OT()][k],rev=typeof ov==="number";return `<li style="display:block"><b>${esc(qText(du,q))}</b><p class="small" style="margin-top:4px"><span class="chip ${me?"b":"a"}">${N(me)}</span> ${esc(ansLabel(q,du.a[me][k]))} &nbsp; <span class="chip ${me?"a":"b"}">${N(OT())}</span> ${rev?esc(ansLabel(q,ov)):"<i>pas encore</i>"} ${rev?(du.a[me][k]===ov?"<b class='ok'>✓</b>":"<b class='no'>✗</b>"):""}</p></li>`}).join("")}</ul></section>
+    <button class="btn full" data-act="go" data-v="games">Retour aux jeux</button>`}
+  const q=du.qs[i],isQui=!q.o,prompt=q.s!=null?(q.s===me?"Réponds pour toi":`Devine la réponse de ${N(q.s)}`):"Réponds en secret";
+  return `${h}<section class="card pop"><div class="row">${pf(me,36)}<b>${prompt}</b><span class="small muted" style="margin-left:auto">${i+1}/${n}</span></div><p class="q">${esc(qText(du,q))}</p>
+  <div class="opts ${isQui||q.o.length===4?"two":""}">${(q.o||D.names).map((x,k)=>`<button class="opt" data-act="rdAns" data-i="${k}">${isQui?pf(k,52):""}${esc(x)}</button>`).join("")}</div></section>
+  ${typeof du.a[OT()][i]!=="undefined"&&du.a[OT()][i]!=null?`<p class="small onbg" style="text-align:center">${N(OT())} a déjà répondu à cette question.</p>`:""}`;
+}
+
 /* ---------- inscription ---------- */
 const ERR={code_inconnu:"Ce code de couple n'existe pas. Vérifie-le.",mauvais_code_secret:"Prénom ou code secret incorrect.",trop_essais:"Trop d'essais. Réessaie dans 15 minutes.",pin:"Le code secret, c'est 4 chiffres.",name:"Écris ton prénom (20 lettres max).",auth:"Connexion impossible, réessaie."};
 const errMsg=e=>{const m=(e&&e.message)||"";for(const k in ERR)if(m.includes(k))return ERR[k];return /fetch|network/i.test(m)?"Pas de connexion internet.":"Oups, ça n'a pas marché. Réessaie."};
@@ -826,7 +874,7 @@ function vInvite(){
 }
 
 /* ---------- rendu ---------- */
-const VIEWS={today:vToday,agenda:vAgenda,checkin:vCheckin,games:vGames,word:vWord,game:vGame,gameEnd:vGameEnd,party:vParty,league:vLeague,bets:vBets,draw:vDraw,mem:vMem,wrapped:vWrapped,more:vMore,tasks:vTasks,lists:vLists,ideas:vIdeas,capsules:vCaps,dates:vDates,places:vPlaces,settings:vSettings,trend:vTrend,paint:vPaint,mash:vMash,montage:vMontage,hotGate:vHotGate,hot:vHot,hotFar:vHotFar,envies:vEnvies,welcome:vWelcome,invite:vInvite};
+const VIEWS={today:vToday,agenda:vAgenda,checkin:vCheckin,games:vGames,word:vWord,game:vGame,gameEnd:vGameEnd,party:vParty,league:vLeague,bets:vBets,draw:vDraw,mem:vMem,wrapped:vWrapped,more:vMore,tasks:vTasks,lists:vLists,ideas:vIdeas,capsules:vCaps,dates:vDates,places:vPlaces,settings:vSettings,trend:vTrend,paint:vPaint,mash:vMash,montage:vMontage,hotGate:vHotGate,hot:vHot,hotFar:vHotFar,rduel:vRduel,envies:vEnvies,welcome:vWelcome,invite:vInvite};
 const TABS=[["today","Aujourd'hui","sun"],["agenda","Agenda","cal"],["games","Jeux","game"],["mem","Souvenirs","mem"],["more","Plus","more"]];
 let lastView="";
 function render(){
@@ -938,10 +986,10 @@ const A={
   ideaNew:()=>sheet(`<h2>Nouvelle idée</h2><label for="iT">L'idée</label><input id="iT" placeholder="Ex. karaoké"><label>Durée</label><div class="seg" id="iD"><button data-act="radio" data-v="60">1 h</button><button class="on" data-act="radio" data-v="90">1 h 30</button><button data-act="radio" data-v="120">2 h</button><button data-act="radio" data-v="180">3 h +</button></div><label>Budget</label><div class="seg" id="iB"><button class="on" data-act="radio" data-v="0">Gratuit</button><button data-act="radio" data-v="1">Petit</button><button data-act="radio" data-v="2">Plaisir</button></div><label>Où</label><div class="seg" id="iO"><button class="on" data-act="radio" data-v="in">Dedans</button><button data-act="radio" data-v="out">Dehors</button></div><button class="btn full" style="margin-top:14px" data-act="ideaSave">Ajouter</button>`),
   ideaSave:()=>{const t=val("iT");if(!t)return toast("Écris l'idée");const g=id=>document.querySelector(`#${id} .on`).dataset.v;D.ideas.push({id:uid(),t,dur:+g("iD"),b:+g("iB"),io:g("iO")});save();close();render()},
   ideaDel:d=>{D.ideas=D.ideas.filter(x=>x.id!==d.id);save();render()},
-  capNew:()=>sheet(`<h2>Capsule pour ${N(OT())}</h2><label for="cM">Ton message</label><textarea id="cM"></textarea><label>Elle s'ouvre</label><div class="seg" id="cMo"><button class="on" data-act="capMode" data-v="date">À une date</button><button data-act="capMode" data-v="quand">Quand…</button></div><div id="cDw"><label for="cD">Le</label><input id="cD" type="date" value="${iso(addDays(new Date(),7))}"></div><div id="cQw" hidden><label for="cQ">Quand</label><input id="cQ" placeholder="Ex. quand tu doutes de toi"></div><button class="btn full" style="margin-top:14px" data-act="capSave">Sceller la capsule</button>`),
+  capNew:()=>sheet(`<h2>Capsule pour ${N(OT())}</h2><label for="cM">Ton message</label><textarea id="cM"></textarea><p class="small muted">Par exemple « Quand tu doutes de toi » : ${N(OT())} la garde de côté et l\'ouvre le jour où ça compte.</p><label>Elle s'ouvre</label><div class="seg" id="cMo"><button class="on" data-act="capMode" data-v="date">À une date</button><button data-act="capMode" data-v="quand">Quand…</button></div><div id="cDw"><label for="cD">Le</label><input id="cD" type="date" value="${iso(addDays(new Date(),7))}"></div><div id="cQw" hidden><label for="cQ">Quand</label><input id="cQ" placeholder="Ex. quand tu doutes de toi"><div class="row wrap" style="margin-top:8px;gap:6px">${CAP_PRESETS.map(p=>`<button class="chip" style="border:0;cursor:pointer;min-height:36px" data-act="capPreset" data-v="${esc(p)}">${esc(p)}</button>`).join("")}</div></div><button class="btn full" style="margin-top:14px" data-act="capSave">Sceller la capsule</button>`),
   capMode:(d,b)=>{A.radio(d,b);document.getElementById("cDw").hidden=d.v!=="date";document.getElementById("cQw").hidden=d.v==="date"},
   capSave:()=>{const m=val("cM"),mode=document.querySelector("#cMo .on").dataset.v;if(!m)return toast("Écris ton message");if(mode==="quand"&&!val("cQ"))return toast("Dis quand l'ouvrir");D.capsules.push({id:uid(),from:ME(),to:OT(),msg:m,mode,date:val("cD")||TODAY,cond:val("cQ"),opened:false});save();notify("capsule");close();toast("Capsule scellée");render()},
-  capOpen:async d=>{if(CLOUD){const r=await sb.rpc("open_capsule",{p_id:d.id});if(r.error||!r.data)return toast("Pas encore le moment");C.since=null;await sync();render();return}D.capsules.find(x=>x.id===d.id).opened=true;save();render()},
+  capOpen:async d=>{if(CLOUD){const r=await sb.rpc("open_capsule",{p_id:d.id});if(r.error||!r.data)return toast("Pas encore le moment");notify("capOpened");C.since=null;await sync();render();return}D.capsules.find(x=>x.id===d.id).opened=true;save();render()},
   dateAdd:()=>{const t=val("dT"),dd=val("dD");if(!t||!dd)return toast("Remplis le nom et le jour");D.dates.push({id:uid(),t,date:dd});save();render()},
   dateDel:d=>{D.dates=D.dates.filter(x=>x.id!==d.id);save();render()},
   saveNames:()=>{const a=val("n0"),b=val("n1");if(!a||!b)return toast("Deux prénoms, s'il te plaît");const old=`${D.names[0]} & ${D.names[1]}`;D.names=[a,b];const l=D.league.find(x=>x.n===old);if(l)l.n=`${a} & ${b}`;save();toast("Enregistré");render()},
@@ -977,6 +1025,22 @@ const A={
   envAns:d=>{const V=S.env;V.ans[V.i]=+d.v;V.i++;if(V.i<ENVIES.length)return render();D.envies[V.p]=V.ans;save();notify("envies");if(CLOUD){S.env=null;return render()}S.env=D.envies[1-V.p]?null:{pass:true,p:1-V.p};render()},
   envGo:()=>{S.env={p:S.env.p,i:0,ans:[]};render()},
   envReset:()=>{if(CLOUD){D.envies[ME()]=null;S.env=null;save();return render()}D.envies=[null,null];S.env=null;save();render()},
+  rdDaily:()=>{const du=getDaily(true);save();S.rd=du.id;S.rdShow=null;go("rduel")},
+  rdOpen:d=>{S.rd=d.id;S.rdShow=null;go("rduel")},
+  rdNew:()=>sheet(`<h2>Lancer un duel à distance</h2><p class="muted">6 questions. ${N(OT())} reçoit une notification et répond sur son téléphone, quand il ou elle veut.</p>
+    <label>Qui de nous deux ?</label>${[["","Tout mélanger"],...QUI_THEMES].map(([k,l])=>`<button class="pick" data-act="rdStart" data-k="qui" data-t="${k}"><span class="t"><b>${l}</b></span><span>›</span></button>`).join("")}
+    <label>Autres jeux</label><button class="pick" data-act="rdStart" data-k="connais"><span class="t"><b>Tu me connais vraiment ?</b><br><span class="small muted">L'un répond pour lui, l'autre devine</span></span><span>›</span></button><button class="pick" data-act="rdStart" data-k="trend"><span class="t"><b>Questions absurdes</b><br><span class="small muted">Les trends des réseaux</span></span><span>›</span></button>`),
+  rdStart:d=>{const k=d.k,t=d.t||null;let qs;
+    if(k==="qui")qs=pick("qui",t?QUIT[t]:QUI,6).map(q=>({q,o:null}));
+    else if(k==="connais")qs=pick("connais",CONNAIS,6,x=>x[0]).map(([q,o],i)=>({q,o,s:i%2}));
+    else qs=pick("trend",TREND,6,x=>x[0]).map(([q,o])=>({q,o}));
+    const du={id:uid(),kind:k,theme:t||undefined,qs,by:ME(),at:Date.now(),a:[[],[]]};D.duels.push(du);save();notify("duel");close();S.rd=du.id;S.rdShow=null;go("rduel");toast(`Duel envoyé à ${D.names[OT()]}`)},
+  rdAns:d=>{const du=D.duels.find(x=>x.id===S.rd),me=ME(),i=du.qs.findIndex((_,k)=>du.a[me][k]==null);if(i<0)return;
+    while(du.a[me].length<du.qs.length)du.a[me].push(null);du.a[me][i]=+d.i;save();if(CLOUD)schedSync(50);S.rdShow=i;
+    if(isDone(du,me)){if(du.kind==="daily")notify(isDone(du,OT())?"dailyDone":"daily");else notify("duelAns")}
+    render()},
+  rdNext:()=>{S.rdShow=null;render()},
+  capPreset:d=>{document.getElementById("cQ").value=d.v},
   wTab:d=>{S.wTab=d.v;render()},
   pushLater:()=>{S.pushDismiss=true;render()},
   pushOn:async(d,b)=>{const st=pushState();if(st==="install")return go("settings");if(st==="unsupported")return toast("Pas de notifications sur ce navigateur");
