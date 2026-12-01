@@ -184,14 +184,13 @@ begin
     nv := kv.value;
     select it.v into st from items it where it.couple_id = m.couple_id and it.k = kv.key and not it.deleted;
     if st is not null then
-      if kv.key like 'a:hotLog/%' and nv -> 'a' -> o = '{"hidden":true}' then
-        nv := jsonb_set(nv, array['a', o::text], st -> 'a' -> o);
-      elsif kv.key like 'a:souvenirs/%' and nv -> 'e' -> o = '{"hidden":true}' then
-        nv := jsonb_set(nv, array['e', o::text], st -> 'e' -> o);
+      if (kv.key like 'a:hotLog/%' or kv.key like 'a:souvenirs/%' or kv.key like 'a:paints/%')
+         and coalesce(st -> (case when kv.key like 'a:hotLog/%' then 'a' when kv.key like 'a:paints/%' then 'img' else 'e' end) -> o, 'null'::jsonb) <> 'null'::jsonb
+         and coalesce(nv -> (case when kv.key like 'a:hotLog/%' then 'a' when kv.key like 'a:paints/%' then 'img' else 'e' end) -> o, 'null'::jsonb) in ('null'::jsonb, '{"hidden":true}'::jsonb) then
+        nv := jsonb_set(nv, array[case when kv.key like 'a:hotLog/%' then 'a' when kv.key like 'a:paints/%' then 'img' else 'e' end, o::text],
+                        st -> (case when kv.key like 'a:hotLog/%' then 'a' when kv.key like 'a:paints/%' then 'img' else 'e' end) -> o);
       elsif kv.key like 'a:capsules/%' and nv ? 'masked' then
         nv := st;
-      elsif kv.key like 'a:paints/%' and nv -> 'img' -> o = '{"hidden":true}' then
-        nv := jsonb_set(nv, array['img', o::text], st -> 'img' -> o);
       elsif kv.key like 'a:draws/%' then
         if coalesce((st ->> 'by')::int, -1) = u then
           nv := nv || jsonb_build_object('guess', coalesce(st -> 'guess', 'null'::jsonb));
