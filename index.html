@@ -370,7 +370,13 @@ const meBtn=()=>`<button class="me" data-act="switch" aria-label="Changer d'util
 const busyOn=(b,date)=>b.date?b.date===date:b.day===dIdx(parse(date));
 function busyFor(p,date){return D.busy.filter(b=>b.p===p&&busyOn(b,date)).map(b=>[toMin(b.s),toMin(b.e),b.l])}
 const hm=m=>`${pad(Math.floor(m/60))}:${pad(m%60)}`;
-function addMoment(t,date,s,dur){D.moments.push({id:uid(),t,date,s:hm(s),e:hm(Math.min(s+dur,1439)),done:false});save()}
+function addMoment(t,date,s,dur){D.moments.push({id:uid(),t,date,s:hm(s),e:hm(Math.min(s+dur,1439)),done:false});save();notify("moment")}
+/* prévient l'autre (texte fixe côté serveur), juste après l'envoi des données */
+function notify(kind){if(!CLOUD||!C||!C.meta||D.partnerMissing)return;setTimeout(()=>{sb.functions.invoke("notify",{body:{kind}}).catch(()=>{})},1500)}
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent),isStandalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const pushSupported=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
+function pushState(){if(!CLOUD)return "off";if(isIOS&&!isStandalone())return "install";if(!pushSupported())return "unsupported";return Notification.permission}
+const b64u=s=>{const p="=".repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(b,c=>c.charCodeAt(0))};
 const BUD=["gratuit","petit budget","on se fait plaisir"];
 function freeSlots(days=7){
   const out=[],now=new Date(),nowM=now.getHours()*60+now.getMinutes();
@@ -416,6 +422,7 @@ function vToday(){
     <button class="thumb" data-act="thumb">${ic("heart","#fff")} Je pense à toi</button>
     <p class="small muted" style="text-align:center">${got?`${N(OT())} a pensé à toi ${got} fois aujourd'hui`:`${N(OT())} ne t'a pas encore envoyé de pensée aujourd'hui`}</p>
   </section>
+  ${CLOUD&&!D.partnerMissing&&pushState()==="default"&&!S.pushDismiss?`<section class="card"><div class="spread"><h3>Active les notifications</h3><button class="x" data-act="pushLater" aria-label="Plus tard">×</button></div><p class="small muted">Pour savoir quand ${N(OT())} pense à toi ou t'envoie quelque chose.</p><button class="btn sm" data-act="pushOn">Activer</button></section>`:""}
   ${D.partnerMissing?`<section class="card" style="border:3px solid var(--acc)"><h3>Il manque ta moitié</h3><p class="small muted">Envoie-lui votre code <b>${esc(D.code)}</b> pour qu'elle vous rejoigne sur son téléphone.</p><button class="btn sm" data-act="invShare">Envoyer l'invitation</button></section>`:""}
   ${hv.length?`<section class="card" style="border:3px solid var(--acc)"><h3>Semaine chargée pour ${hv.map(N).join(" et ")}</h3><p class="muted small">${hv.includes(ME())?`${N(OT())} voit tes besoins et peut prendre le relais.`:`Petit geste du jour : ${GESTES[new Date().getDate()%GESTES.length].toLowerCase()}.`}</p><button class="btn sm ghost" data-act="go" data-v="checkin">Voir le check-in</button></section>`:""}
   ${s?`<section class="slot pop"><p class="when">Prochain créneau libre à deux · ${fr(s.date,{weekday:"long",day:"numeric"})} de ${fromMin(s.s)} à ${fromMin(s.e)}</p><p class="what">${idea?esc(idea.t):"Rien dans votre banque d'idées pour ce créneau"}</p>${idea?`<p class="meta">${Math.round(idea.dur/60*10)/10} h · ${["gratuit","petit budget","on se fait plaisir"][idea.b]} · ${idea.io==="in"?"à l'intérieur":"dehors"}</p>`:""}<div class="row">${idea?`<button class="btn grow" data-act="plan" data-date="${s.date}" data-s="${s.s}" data-idea="${idea.id}">On le fait</button>`:""}<button class="btn ghost" data-act="go" data-v="agenda">Autres créneaux</button></div></section>`:`<section class="card"><h3>Aucun créneau libre à deux cette semaine</h3><p class="muted small">Regardez l'agenda pour libérer un moment.</p></section>`}
@@ -680,6 +687,12 @@ function vSettings(){
   if(CLOUD)return `${head("Réglages","more")}<section class="card pop"><h3>Votre couple</h3><div class="row" style="justify-content:center">${pf(0,64)}${pf(1,64)}</div><p style="text-align:center"><b>${N(0)}</b> & <b>${D.partnerMissing?"…":N(1)}</b></p>
     <label for="myN">Mon prénom</label><div class="row"><input id="myN" class="grow" value="${N(ME())}" maxlength="20"><button class="btn" data-act="renameMe">OK</button></div></section>
   <section class="card"><h3>Code de couple</h3><p style="font-size:30px;font-weight:800;letter-spacing:.04em">${esc(D.code)}</p><p class="small muted">${D.partnerMissing?"Ta moitié n'a pas encore rejoint. Envoie-lui le lien.":"Avec ce code, ton prénom et ton code secret, tu retrouves tout sur un nouveau téléphone."}</p><div class="grid2"><button class="btn ghost" data-act="invCopy">Copier le lien</button><button class="btn" data-act="invShare">Envoyer</button></div></section>
+  <section class="card"><h3>Notifications</h3>${(()=>{const st=pushState();
+    if(st==="granted")return `<p class="small muted">Activées sur ce téléphone. Tu es prévenu·e quand ${N(OT())} pense à toi, prévoit un moment, t'envoie une carte ou une capsule. Le texte reste discret sur l'écran verrouillé.</p><button class="btn ghost full" data-act="pushOn">Réactiver</button>`;
+    if(st==="install")return `<p class="small muted">Sur iPhone, les notifications marchent seulement depuis l'appli installée : bouton Partager puis « Sur l'écran d'accueil », puis ouvre Nous Deux depuis l'icône et reviens ici.</p>`;
+    if(st==="denied")return `<p class="small muted">Tu les as refusées. Pour les réactiver : réglages du téléphone, puis notifications du navigateur ou de Nous Deux.</p>`;
+    if(st==="unsupported")return `<p class="small muted">Ce navigateur ne gère pas les notifications. Essaie avec Chrome sur Android, ou l'appli installée sur iPhone.</p>`;
+    return `<p class="small muted">Sois prévenu·e quand ${N(OT())} pense à toi, prévoit un moment ou t'envoie une carte.</p><button class="btn full" data-act="pushOn">Activer les notifications</button>`})()}</section>
   <section class="card"><h3>Ce téléphone</h3><p class="small muted">Tu es connecté·e en tant que ${N(ME())}. Synchro automatique toutes les 15 secondes quand l'appli est ouverte.</p><button class="btn ghost full" data-act="logout">Se déconnecter de ce téléphone</button></section>
   <section class="card"><h3>Vos données</h3><p class="small muted">Elles sont stockées en Europe et visibles uniquement par vous deux. Les réponses secrètes (envies, check-in, cartes hot, souvenirs, capsules) restent cachées à l'autre tant que le jeu le prévoit.</p><button class="btn ghost full" data-act="wipeCloud">Tout effacer pour nous deux</button></section>`;
   return `${head("Réglages","more")}<section class="card pop"><h3>Votre couple</h3><div class="grid2"><div><label for="n0">Partenaire 1</label><input id="n0" value="${N(0)}" maxlength="14"></div><div><label for="n1">Partenaire 2</label><input id="n1" value="${N(1)}" maxlength="14"></div></div><button class="btn full" style="margin-top:12px" data-act="saveNames">Enregistrer</button></section>
@@ -850,7 +863,7 @@ const A={
   tab:d=>{S.tab=d.v;S.view=d.v;render()},
   go:d=>go(d.v),
   switch:()=>{if(CLOUD)return go("settings");D.me=OT();save();S.ci=null;S.chosen=null;render();toast(`Tu es maintenant ${D.names[D.me]}`)},
-  thumb:()=>{D.thumbs.push({id:uid(),from:ME(),at:Date.now()});save();toast(CLOUD?`${D.names[OT()]} le verra en ouvrant l'appli`:`${D.names[OT()]} va sentir son téléphone vibrer`);render()},
+  thumb:()=>{D.thumbs.push({id:uid(),from:ME(),at:Date.now()});save();notify("thumb");toast(CLOUD?`Envoyé à ${D.names[OT()]}`:`${D.names[OT()]} va sentir son téléphone vibrer`);render()},
   plan:d=>{const i=D.ideas.find(x=>x.id===d.idea);addMoment(i.t,d.date,+d.s,i.dur);toast("Ajouté à vos deux agendas");render()},
   slot:d=>{S.slot={date:d.date,s:+d.s,e:+d.e};const len=+d.e-+d.s,fit=D.ideas.filter(i=>i.dur<=len).sort((a,b)=>a.b-b.b);
     sheet(`<h2>Libres à deux</h2><p class="muted">${fr(d.date)} · de ${fromMin(+d.s)} à ${fromMin(+d.e)}</p>
@@ -876,10 +889,10 @@ const A={
     save();close();toast("Ajouté à l'agenda");render()},
   delBusy:d=>{D.busy=D.busy.filter(b=>b.id!==d.id);save();close();render()},
   ciE:d=>{S.ci.energy=+d.v;render()},ciB:d=>{S.ci.busy=d.v==="1";render()},ciN:d=>{const n=S.ci.need,i=+d.v;n.includes(i)?n.splice(n.indexOf(i),1):n.push(i);render()},
-  ciSave:()=>{const c=ck().slice();c[ME()]=S.ci;D.checkin[wk()]=c;S.ci=null;save();render()},
+  ciSave:()=>{const c=ck().slice();c[ME()]=S.ci;D.checkin[wk()]=c;S.ci=null;save();notify("checkin");render()},
   ciReset:()=>{const c=ck().slice();c[ME()]=null;D.checkin[wk()]=c;save();render()},
   takeTasks:d=>{D.tasks.forEach(t=>{if(t.p===+d.p&&!t.done)t.p=1-d.p});save();toast("Tâches transférées");render()},
-  wordTry:()=>{const g=val("wIn").toUpperCase().normalize("NFD").replace(/[^A-Z]/g,"");if(g.length!==5)return toast("Il faut 5 lettres");const ws=wordState(),m=ws.p[ME()];m.g.push(g);if(g===wordOfDay()){m.done=true;m.won=true}else if(m.g.length>=6){m.done=true;m.won=false}save();render();document.getElementById("wIn")?.focus()},
+  wordTry:()=>{const g=val("wIn").toUpperCase().normalize("NFD").replace(/[^A-Z]/g,"");if(g.length!==5)return toast("Il faut 5 lettres");const ws=wordState(),m=ws.p[ME()];m.g.push(g);if(g===wordOfDay()){m.done=true;m.won=true}else if(m.g.length>=6){m.done=true;m.won=false}save();if(m.done)notify("mot");render();document.getElementById("wIn")?.focus()},
   start:d=>startGame(d.k),
   gAns:d=>{const G=S.G,r=G.rounds[G.ri],v=gOpts(G,r)[+d.i];if(G.phase==="a"){G.ans=[v];G.phase="pass"}else{G.ans[1]=v;const ok=G.ans[0]===G.ans[1];if(ok)G.scores[r.ci]++;G.log.push({q:r.subj!=null?r.q.replace("{X}",G.couples[r.ci][r.subj]):r.q,ok});G.phase="r"}render()},
   gNext:()=>{S.G.phase="b";render()},
@@ -891,11 +904,11 @@ const A={
   lgPlus:d=>{D.league.find(x=>x.id===d.id).pts++;save();render()},
   lgAdd:()=>{const n=val("lgN");if(!n)return;D.league.push({id:uid(),n,pts:0});save();render()},
   betNew:()=>sheet(`<h2>Nouveau pari</h2><label for="bt">Le pari</label><input id="bt" placeholder="Je parie que…"><label for="bg">Le gage du perdant</label><input id="bg" placeholder="Ex. faire la vaisselle une semaine"><button class="btn full" style="margin-top:14px" data-act="betSave">Parier</button>`),
-  betSave:()=>{const t=val("bt"),g=val("bg");if(!t||!g)return toast("Remplis le pari et le gage");D.bets.push({id:uid(),t,gage:g,by:ME(),open:true});save();close();render()},
+  betSave:()=>{const t=val("bt"),g=val("bg");if(!t||!g)return toast("Remplis le pari et le gage");D.bets.push({id:uid(),t,gage:g,by:ME(),open:true});save();notify("pari");close();render()},
   betWin:d=>{const b=D.bets.find(x=>x.id===d.id),w=+d.p;b.open=false;D.bons.push({id:uid(),from:1-w,to:w,t:b.gage,used:false});save();toast(`${D.names[1-w]} doit un bon à ${D.names[w]}`);render()},
   bonNew:()=>sheet(`<h2>Offrir un bon à ${N(OT())}</h2><div class="seg" style="margin-top:8px">${["Un massage","Je fais la vaisselle","Resto offert","Grasse mat'","Tu choisis le film"].map(x=>`<button data-act="bonPick" data-v="${esc(x)}">${esc(x)}</button>`).join("")}</div><label for="bn">Ou écris le tien</label><input id="bn"><button class="btn full" style="margin-top:14px" data-act="bonSave">Offrir</button>`),
   bonPick:d=>{document.getElementById("bn").value=d.v},
-  bonSave:()=>{const t=val("bn");if(!t)return toast("Choisis un bon");D.bons.push({id:uid(),from:ME(),to:OT(),t,used:false});save();close();toast("Bon envoyé");render()},
+  bonSave:()=>{const t=val("bn");if(!t)return toast("Choisis un bon");D.bons.push({id:uid(),from:ME(),to:OT(),t,used:false});save();notify("bon");close();toast("Bon envoyé");render()},
   bonUse:d=>{D.bons.find(x=>x.id===d.id).used=true;save();toast("Bon utilisé, profite !");render()},
   drawStart:d=>{const by=d&&d.swap&&S.draw?1-S.draw.by:ME();S.draw={by,word:shuffle(DESSINS)[0],phase:"draw"};go("draw")},
   drawClear:()=>initCanvas(),
@@ -905,14 +918,14 @@ const A={
   memNew:()=>sheet(`<h2>Nouveau souvenir</h2><label for="mT">Titre</label><input id="mT" placeholder="Ex. pique-nique au bord du lac"><div class="grid2"><div><label for="mD">Date</label><input id="mD" type="date" value="${TODAY}"></div><div><label for="mC">Ville</label><input id="mC" placeholder="Lille"></div></div><label for="mP">Lieu</label><input id="mP" placeholder="Optionnel"><button class="btn full" style="margin-top:14px" data-act="memCreate">Continuer</button>`),
   memCreate:()=>{const t=val("mT");if(!t)return toast("Donne un titre");const s={id:uid(),t,date:val("mD")||TODAY,city:val("mC"),place:val("mP"),e:[null,null]};D.souvenirs.push(s);save();render();A.memAdd({id:s.id})},
   memAdd:d=>{S.memId=d.id;S.memPhoto=null;sheet(`<h2>Ta version</h2><p class="small muted">${N(OT())} ne la verra qu'après avoir ajouté la sienne.</p><label for="mF">Une photo</label><input id="mF" type="file" accept="image/*"><div id="mPrev"></div><label for="mX">Une phrase</label><textarea id="mX" placeholder="Ce que tu retiens de ce moment"></textarea><button class="btn full" style="margin-top:14px" data-act="memSave">Ajouter</button>`)},
-  memSave:()=>{const x=val("mX");if(!x&&!S.memPhoto)return toast("Ajoute au moins une phrase");const s=D.souvenirs.find(y=>y.id===S.memId);s.e[ME()]={text:x,photo:S.memPhoto};save();close();render();toast(s.e[OT()]?"Vos deux versions sont révélées":"Ajouté, en attente de "+D.names[OT()])},
+  memSave:()=>{const x=val("mX");if(!x&&!S.memPhoto)return toast("Ajoute au moins une phrase");const s=D.souvenirs.find(y=>y.id===S.memId);s.e[ME()]={text:x,photo:S.memPhoto};save();notify("souvenir");close();render();toast(s.e[OT()]?"Vos deux versions sont révélées":"Ajouté, en attente de "+D.names[OT()])},
   memDel:d=>{sheet(`<h2>Supprimer ce souvenir ?</h2><p class="muted">Les photos et les phrases de vous deux seront effacées.</p><div class="grid2" style="margin-top:14px"><button class="btn ghost" data-act="close">Annuler</button><button class="btn" data-act="memDelOk" data-id="${d.id}">Supprimer</button></div>`)},
   memDelOk:d=>{D.souvenirs=D.souvenirs.filter(s=>s.id!==d.id);save();close();render()},
   close:()=>close(),
   tf:d=>{S.taskFilter=d.v;render()},
   taskNew:()=>sheet(`<h2>Nouvelle tâche</h2><label for="tT">Quoi</label><input id="tT"><label>Pour qui</label><div class="seg" id="tP">${[0,1].map(p=>`<button class="${p===ME()?"on":""}" data-act="radio" data-v="${p}">${N(p)}</button>`).join("")}</div><label>Poids</label><div class="seg" id="tW"><button data-act="radio" data-v="1">Léger</button><button class="on" data-act="radio" data-v="2">Moyen</button><button data-act="radio" data-v="3">Charge mentale</button></div><button class="btn full" style="margin-top:14px" data-act="taskSave">Ajouter</button>`),
   radio:(d,b)=>{b.parentNode.querySelectorAll("button").forEach(x=>x.classList.remove("on"));b.classList.add("on")},
-  taskSave:()=>{const t=val("tT");if(!t)return toast("Écris la tâche");D.tasks.push({id:uid(),t,p:+document.querySelector("#tP .on").dataset.v,w:+document.querySelector("#tW .on").dataset.v,done:false});save();close();render()},
+  taskSave:()=>{const t=val("tT");if(!t)return toast("Écris la tâche");D.tasks.push({id:uid(),t,p:+document.querySelector("#tP .on").dataset.v,w:+document.querySelector("#tW .on").dataset.v,done:false});save();if(D.tasks[D.tasks.length-1].p!==ME())notify("tache");close();render()},
   taskTog:d=>{const t=D.tasks.find(x=>x.id===d.id);t.done=!t.done;t.at=t.done?TODAY:null;save();render()},
   taskSwap:d=>{const t=D.tasks.find(x=>x.id===d.id);t.p=1-t.p;save();render()},
   taskDel:d=>{D.tasks=D.tasks.filter(x=>x.id!==d.id);save();render()},
@@ -927,7 +940,7 @@ const A={
   ideaDel:d=>{D.ideas=D.ideas.filter(x=>x.id!==d.id);save();render()},
   capNew:()=>sheet(`<h2>Capsule pour ${N(OT())}</h2><label for="cM">Ton message</label><textarea id="cM"></textarea><label>Elle s'ouvre</label><div class="seg" id="cMo"><button class="on" data-act="capMode" data-v="date">À une date</button><button data-act="capMode" data-v="quand">Quand…</button></div><div id="cDw"><label for="cD">Le</label><input id="cD" type="date" value="${iso(addDays(new Date(),7))}"></div><div id="cQw" hidden><label for="cQ">Quand</label><input id="cQ" placeholder="Ex. quand tu doutes de toi"></div><button class="btn full" style="margin-top:14px" data-act="capSave">Sceller la capsule</button>`),
   capMode:(d,b)=>{A.radio(d,b);document.getElementById("cDw").hidden=d.v!=="date";document.getElementById("cQw").hidden=d.v==="date"},
-  capSave:()=>{const m=val("cM"),mode=document.querySelector("#cMo .on").dataset.v;if(!m)return toast("Écris ton message");if(mode==="quand"&&!val("cQ"))return toast("Dis quand l'ouvrir");D.capsules.push({id:uid(),from:ME(),to:OT(),msg:m,mode,date:val("cD")||TODAY,cond:val("cQ"),opened:false});save();close();toast("Capsule scellée");render()},
+  capSave:()=>{const m=val("cM"),mode=document.querySelector("#cMo .on").dataset.v;if(!m)return toast("Écris ton message");if(mode==="quand"&&!val("cQ"))return toast("Dis quand l'ouvrir");D.capsules.push({id:uid(),from:ME(),to:OT(),msg:m,mode,date:val("cD")||TODAY,cond:val("cQ"),opened:false});save();notify("capsule");close();toast("Capsule scellée");render()},
   capOpen:async d=>{if(CLOUD){const r=await sb.rpc("open_capsule",{p_id:d.id});if(r.error||!r.data)return toast("Pas encore le moment");C.since=null;await sync();render();return}D.capsules.find(x=>x.id===d.id).opened=true;save();render()},
   dateAdd:()=>{const t=val("dT"),dd=val("dD");if(!t||!dd)return toast("Remplis le nom et le jour");D.dates.push({id:uid(),t,date:dd});save();render()},
   dateDel:d=>{D.dates=D.dates.filter(x=>x.id!==d.id);save();render()},
@@ -948,23 +961,30 @@ const A={
   mashPlan:()=>{const M=S.mash,s=freeSlots(14).find(x=>x.e-x.s>=180)||freeSlots(14)[0];if(!s)return toast("Aucun créneau libre à deux en vue");A.slot({date:s.date,s:s.s,e:s.e});const c=document.getElementById("slC"),dd=document.getElementById("slD");if(c)c.value=`Date M.A.S.H. : ${M.r}, ${M.a}, ${M.d}`;if(dd)dd.selectedIndex=dd.options.length-1},
   vidCap:d=>sheet(`<h2>Capsule vidéo</h2><p class="muted">Filmez votre version de « ${esc(d.t)} ». La vidéo est scellée pour vous deux et reste sur ce téléphone.</p><label for="vF">La vidéo</label><input id="vF" type="file" accept="video/*"><label>À rouvrir dans</label><div class="seg" id="vW"><button data-act="radio" data-v="7">1 semaine</button><button data-act="radio" data-v="30">1 mois</button><button class="on" data-act="radio" data-v="182">6 mois</button><button data-act="radio" data-v="365">1 an</button></div><label for="vM">Un petit mot (facultatif)</label><input id="vM" placeholder="Ex. notre première trend"><button class="btn full" style="margin-top:14px" data-act="vidSave" data-t="${esc(d.t)}">Sceller la vidéo</button>`),
   vidSave:async(d,b)=>{const f=document.getElementById("vF").files[0];if(!f)return toast("Choisis ou filme une vidéo");if(CLOUD&&f.size>50e6)return toast("Vidéo trop lourde : 50 Mo max (environ 1 minute)");if(f.size>400e6)return toast("Vidéo trop lourde, garde-la sous 400 Mo");b.disabled=true;b.textContent="Enregistrement…";const id=uid(),days=+document.querySelector("#vW .on").dataset.v;
-    try{if(CLOUD){const up=await sb.storage.from("videos").upload(`${C.meta.cid}/${id}`,f,{contentType:f.type||"video/mp4"});if(up.error)throw up.error}else await idb.put(id,f);D.capsules.push({id:uid(),from:ME(),to:2,cloud:CLOUD||undefined,msg:val("vM")||`Notre version de « ${d.t} »`,mode:"date",date:iso(addDays(new Date(),days)),vid:id,opened:false});save();close();toast("Vidéo scellée, rendez-vous le "+fr(iso(addDays(new Date(),days)),{day:"numeric",month:"long"}))}
+    try{if(CLOUD){const up=await sb.storage.from("videos").upload(`${C.meta.cid}/${id}`,f,{contentType:f.type||"video/mp4"});if(up.error)throw up.error}else await idb.put(id,f);D.capsules.push({id:uid(),from:ME(),to:2,cloud:CLOUD||undefined,msg:val("vM")||`Notre version de « ${d.t} »`,mode:"date",date:iso(addDays(new Date(),days)),vid:id,opened:false});save();notify("capsule");close();toast("Vidéo scellée, rendez-vous le "+fr(iso(addDays(new Date(),days)),{day:"numeric",month:"long"}))}
     catch(e){b.disabled=false;b.textContent="Sceller la vidéo";toast(CLOUD?"Envoi impossible, vérifie ta connexion":"Impossible d'enregistrer la vidéo sur ce navigateur")}},
   hotOk:d=>{S.hotCfg.ok[+d.p]=!S.hotCfg.ok[+d.p];render()},
   hotLvl:d=>{(S.hotCfg||(S.hotCfg={ok:[false,false],lvl:"hot",mode:"mix",where:"far"})).lvl=d.v;render()},
   hotWhere:d=>{S.hotCfg.where=d.v;render()},
   hfDraw:()=>{const lvl=S.hotCfg.lvl,used=new Set(D.hotLog.map(c=>c.t)),pool=[...HOT[lvl].q,...FAR[lvl]].filter(t=>!used.has(t));const t=shuffle(pool.length?pool:[...HOT[lvl].q,...FAR[lvl]])[0];D.hotLog.push({id:uid(),lvl,t,date:TODAY,a:[null,null]});save();render()},
-  hfSend:d=>{const t=val("hfA");if(!t)return toast("Écris ta réponse ou utilise le joker");const c=D.hotLog.find(x=>x.id===d.id);c.a[ME()]={t};save();toast(c.a[OT()]?"Sa réponse est dévoilée":"Envoyé. "+D.names[OT()]+" a une carte qui l'attend");render()},
+  hfSend:d=>{const t=val("hfA");if(!t)return toast("Écris ta réponse ou utilise le joker");const c=D.hotLog.find(x=>x.id===d.id);c.a[ME()]={t};save();notify("hot");toast(c.a[OT()]?"Sa réponse est dévoilée":"Envoyé. "+D.names[OT()]+" a une carte qui l'attend");render()},
   hfJoker:d=>{const c=D.hotLog.find(x=>x.id===d.id);c.a[ME()]={j:true};save();render()},hotMode:d=>{S.hotCfg.mode=d.v;render()},
   hotStart:()=>{const H=S.hotCfg;if(!H||!H.ok[0]||!H.ok[1])return go("hotGate");if(H.where==="far")return go("hotFar");const src=HOT[H.lvl];let deck=shuffle([...src.q.map(t=>({k:"Question",t})),...(H.mode==="mix"?src.d.map(t=>({k:"Défi",t})):[])]);const last=deck.findIndex(c=>c.t.startsWith("Dernière carte"));if(last>=0)deck.push(deck.splice(last,1)[0]);S.hot={lvl:H.lvl,deck,i:0,done:0,jok:0};go("hot")},
   hotNext:()=>{S.hot.done++;S.hot.i++;render()},
   hotJoker:()=>{S.hot.jok++;S.hot.i++;render()},
   hotUp:()=>{S.hotCfg.lvl="plus";A.hotStart()},
   envStart:d=>{S.env={p:+d.p,i:0,ans:[]};render()},
-  envAns:d=>{const V=S.env;V.ans[V.i]=+d.v;V.i++;if(V.i<ENVIES.length)return render();D.envies[V.p]=V.ans;save();if(CLOUD){S.env=null;return render()}S.env=D.envies[1-V.p]?null:{pass:true,p:1-V.p};render()},
+  envAns:d=>{const V=S.env;V.ans[V.i]=+d.v;V.i++;if(V.i<ENVIES.length)return render();D.envies[V.p]=V.ans;save();notify("envies");if(CLOUD){S.env=null;return render()}S.env=D.envies[1-V.p]?null:{pass:true,p:1-V.p};render()},
   envGo:()=>{S.env={p:S.env.p,i:0,ans:[]};render()},
   envReset:()=>{if(CLOUD){D.envies[ME()]=null;S.env=null;save();return render()}D.envies=[null,null];S.env=null;save();render()},
   wTab:d=>{S.wTab=d.v;render()},
+  pushLater:()=>{S.pushDismiss=true;render()},
+  pushOn:async(d,b)=>{const st=pushState();if(st==="install")return go("settings");if(st==="unsupported")return toast("Pas de notifications sur ce navigateur");
+    try{const perm=await Notification.requestPermission();if(perm!=="granted"){render();return toast("Notifications refusées")}
+      const reg=await navigator.serviceWorker.ready;const k=await sb.functions.invoke("notify",{body:{kind:"vapid"}});if(k.error||!k.data||!k.data.key)throw k.error||new Error("vapid");
+      let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(k.data.key)});
+      const r=await sb.functions.invoke("notify",{body:{kind:"subscribe",sub:sub.toJSON()}});if(r.error)throw r.error;toast("Notifications activées");render()}
+    catch(e){console.warn(e);toast("Activation impossible, réessaie")}},
   demo:()=>{try{localStorage.setItem("nd-mode","demo")}catch(e){}location.href=location.pathname},
   wCreate:async(d,b)=>{const n=val("wN"),p=val("wP");if(!n)return toast(ERR.name);if(!/^\d{4}$/.test(p))return toast(ERR.pin);if(p!==val("wP2"))return toast("Les deux codes secrets ne sont pas pareils");
     b.disabled=true;b.textContent="Création…";
