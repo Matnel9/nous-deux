@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nous Deux</title>
+<meta name="theme-color" content="#ff5a4e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nous Deux">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE appli de couple du quotidien : chaleureuse, joueuse, jamais gnangnan
+   IDEA un carnet de couple + un jeu de cartes de soirée qu'on se passe de main en main
+   PICTURE les deux avatars du couple, la carte du créneau commun, les cartes question
+   COLOUR fond corail, cartes blanches, encre prune, jaune soleil et bleu pour les deux partenaires ; nuit prune
+   TYPE Rubik 800 pour les titres, Rubik pour le texte
+   LAYOUT appli mobile une colonne (max 560px), barre d'onglets en bas, feuilles qui montent pour les formulaires */
+:root{color-scheme:light dark;--bg:light-dark(#ff5a4e,#1a0d12);--card:light-dark(#fff,#2a1720);--ink:light-dark(#1d0f14,#fbeee9);--onbg:light-dark(#1d0f14,#fbeee9);--soft:light-dark(#6b5158,#c9adb4);--line:light-dark(#f1dcd8,#3d2530);--tint:light-dark(#fff3f1,#341d27);--acc:#ffd23f;--a:#ffd23f;--b:#5b8cff;--ok:#1a9e6f;--no:#e2385a;--nav:light-dark(#1d0f14,#120809)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+#app{max-width:560px;margin:0 auto;padding:16px 16px 110px;display:flex;flex-direction:column;gap:14px}
+h1,h2,h3{font-weight:800;line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:34px;color:var(--onbg)}
+h2{font-size:24px}
+h3{font-size:19px;font-weight:700;letter-spacing:0}
+p{margin:0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px}
+.me{display:flex;align-items:center;gap:6px;background:var(--card);color:var(--ink);border:0;border-radius:99px;padding:4px 12px 4px 4px;font:500 15px Rubik,sans-serif;cursor:pointer;min-height:44px}
+.back{background:none;border:0;color:var(--onbg);font:500 16px Rubik,sans-serif;min-height:44px;padding:0 6px 0 0;cursor:pointer}
+.card{background:var(--card);border-radius:22px;padding:18px;box-shadow:0 3px 0 color-mix(in srgb,var(--ink) 16%,transparent)}
+.card>*+*{margin-top:12px}
+.muted{color:var(--soft)}
+.small{font-size:14px}
+.onbg{color:var(--onbg)}
+.row{display:flex;gap:10px;align-items:center}
+.row.wrap{flex-wrap:wrap}
+.row>.grow{flex:1}
+.spread{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.duo{display:flex;justify-content:center;align-items:flex-end}
+.duo .r{margin-left:-16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 18px;border:0;border-radius:16px;background:var(--acc);color:#1d0f14;font:700 17px Rubik,sans-serif;cursor:pointer;box-shadow:0 3px 0 #b8901a;text-align:center}
+.btn.full{width:100%}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #b8901a}
+.btn.ghost{background:var(--tint);color:var(--ink);box-shadow:none;border:2px solid var(--line)}
+.btn.sm{min-height:44px;font-size:15px;padding:0 14px;border-radius:12px}
+.btn.dark{background:var(--ink);color:var(--card);box-shadow:none}
+.btn[disabled]{opacity:.45;cursor:default}
+.link{background:none;border:0;color:var(--ink);font:500 15px Rubik,sans-serif;text-decoration:underline;cursor:pointer;min-height:44px;padding:0}
+input,select,textarea{width:100%;font:16px Rubik,sans-serif;padding:11px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+textarea{min-height:90px;resize:vertical}
+label{font-size:14px;color:var(--soft);display:block;margin:10px 0 4px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;min-height:44px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink);font:500 15px Rubik,sans-serif;cursor:pointer;padding:0 10px;white-space:nowrap}
+.seg button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:3px 10px;font-size:13px;font-weight:500;background:var(--tint);white-space:nowrap}
+.chip.a{background:#ffe88f;color:#1d0f14}
+.chip.b{background:#cfdcff;color:#1d0f14}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.items{list-style:none;margin:0;padding:0}
+.items li{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.items li:last-child{border:0}
+.items .t{flex:1}
+.check{width:28px;height:28px;border-radius:9px;border:2px solid var(--ink);background:transparent;flex:none;cursor:pointer;display:grid;place-items:center;color:var(--card);font-weight:800}
+.check.on{background:var(--ink)}
+.done .t{text-decoration:line-through;color:var(--soft)}
+.x{background:none;border:0;color:var(--soft);font-size:22px;width:36px;height:36px;cursor:pointer;flex:none}
+.tile{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;width:100%;border:0;cursor:pointer;color:var(--ink);font-family:inherit}
+.tile b{display:block;font-size:17px}
+.tile span{color:var(--soft);font-size:14px}
+.tile i{font-style:normal;font-size:24px;color:var(--soft)}
+.ico{width:52px;height:52px;border-radius:16px;display:grid;place-items:center}
+.ico svg{width:28px;height:28px}
+.slot{border-radius:22px;padding:18px;background:var(--ink);color:var(--card)}
+.slot .when{font-size:15px;opacity:.8}
+.slot .what{font-size:26px;font-weight:800;line-height:1.1;margin:6px 0 4px}
+.slot .meta{font-size:14px;opacity:.8}
+.slot .row{margin-top:14px}
+.slot .btn.ghost{background:transparent;color:var(--card);border-color:color-mix(in srgb,var(--card) 40%,transparent)}
+.thumb{width:100%;min-height:64px;border-radius:20px;border:0;background:var(--b);color:#fff;font:800 20px Rubik,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 3px 0 #2f5bc7}
+.thumb svg{width:26px;height:26px}
+.thumb:active{transform:scale(.98)}
+.week{display:grid;grid-template-columns:44px repeat(7,minmax(0,1fr));gap:3px;font-size:12px}
+.week .h{text-align:center;font-weight:700;padding-bottom:4px}
+.week .h.today{color:var(--no)}
+.week .hr{color:var(--soft);text-align:right;padding-right:4px;height:22px;line-height:22px}
+.col{position:relative;background:var(--tint);border-radius:8px}
+.blk{position:absolute;left:2px;right:2px;border-radius:5px;opacity:.85;border:0;padding:0;cursor:pointer;display:block}
+.blk:hover{filter:brightness(.92)}
+.pick{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:14px;padding:10px 12px;font:16px Rubik,sans-serif;cursor:pointer;min-height:52px;margin-top:8px}
+.pick:hover{border-color:var(--ink)}
+.pick .t{flex:1}
+.blk.free{background:repeating-linear-gradient(45deg,#1a9e6f33 0 4px,#1a9e6f55 4px 8px);border:1.5px solid var(--ok);opacity:1}
+.blk.mom{background:var(--no);opacity:1}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--soft)}
+.bar{display:flex;height:16px;border-radius:99px;overflow:hidden;background:var(--tint)}
+.bar span{display:block;height:100%}
+.prog{display:flex;gap:5px}
+.prog span{flex:1;height:7px;border-radius:9px;background:color-mix(in srgb,var(--onbg) 22%,transparent)}
+.prog span.on{background:var(--onbg)}
+.q{font-size:clamp(24px,7vw,32px);font-weight:800;line-height:1.12;margin:12px 0 18px;text-wrap:balance}
+.opts{display:grid;gap:10px}
+.opts.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.opt{border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:18px;padding:14px 10px;font:700 17px Rubik,sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;min-height:56px;justify-content:center}
+.opt:hover{border-color:var(--ink)}
+.pass{text-align:center;display:grid;gap:16px;place-items:center;padding:34px 20px}
+.ans{border-radius:18px;padding:14px;background:var(--tint);text-align:center}
+.ans small{display:block;color:var(--soft);font-size:13px}
+.ans strong{font-size:19px}
+.verdict{font-size:28px;font-weight:800;text-align:center}
+.ok{color:var(--ok)}
+.no{color:var(--no)}
+.big{font-size:clamp(60px,20vw,92px);font-weight:800;line-height:1;text-align:center;letter-spacing:-.03em}
+.wgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;max-width:300px;margin:0 auto}
+.wgrid span{aspect-ratio:1;border-radius:10px;border:2px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:22px}
+.wgrid .g{background:var(--ok);border-color:var(--ok);color:#fff}
+.wgrid .y{background:var(--acc);border-color:var(--acc);color:#1d0f14}
+.wgrid .n{background:var(--soft);border-color:var(--soft);color:var(--card)}
+.photo{width:100%;aspect-ratio:4/3;border-radius:16px;object-fit:cover;display:block}
+.ph{width:100%;aspect-ratio:4/3;border-radius:16px;display:grid;place-items:center;font-weight:800;font-size:40px;color:#1d0f14}
+.mem{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.mem .side{background:var(--tint);border-radius:16px;padding:8px}
+.mem .side p{padding:8px 4px 2px;font-size:15px}
+.wait{aspect-ratio:4/3;border-radius:12px;border:2px dashed var(--line);display:grid;place-items:center;text-align:center;color:var(--soft);font-size:14px;padding:10px}
+.stories{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.story{flex:0 0 82%;scroll-snap-align:center;border-radius:24px;padding:24px;min-height:330px;display:flex;flex-direction:column;justify-content:space-between;color:#1d0f14}
+.story .n{font-size:clamp(56px,18vw,84px);font-weight:800;line-height:1;letter-spacing:-.03em}
+.story h3{font-size:22px}
+canvas.draw{width:100%;aspect-ratio:1;border-radius:16px;background:#fff;border:2px solid var(--line);touch-action:none;display:block}
+.lock{display:flex;gap:12px;align-items:center}
+.lock .ico{background:var(--tint)}
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--nav);padding:6px max(8px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom));z-index:5}
+.nav div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.nav button{background:none;border:0;color:#c9adb4;font:500 12px Rubik,sans-serif;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:54px;justify-content:center;cursor:pointer}
+.nav button svg{width:24px;height:24px}
+.nav button.on{color:var(--acc)}
+.sheet{position:fixed;inset:0;background:#1d0f1499;display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.sheet>div{background:var(--card);color:var(--ink);width:100%;max-width:560px;max-height:90%;overflow:auto;border-radius:24px 24px 0 0;padding:20px 18px calc(24px + env(safe-area-inset-bottom));animation:up .25s ease-out}
+.sheet h2{margin-bottom:6px}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:12px 18px;border-radius:14px;font-weight:500;z-index:10;max-width:90%;text-align:center}
+.pop{animation:pop .3s ease-out}
+@keyframes pop{from{transform:scale(.95);opacity:0}to{transform:none;opacity:1}}
+body.hot{background:#160509}
+body.hot #app{--onbg:#ffe9ee}
+.spicy{--card:#2a0a14;--ink:#ffe9ee;--soft:#e7a9b8;--line:#4d1b2b;--tint:#3a1020;--acc:#ff3d6e;color:var(--ink)}
+.spicy .btn{color:#fff;box-shadow:0 3px 0 #a3163f}
+.spicy .btn.ghost{color:var(--ink);box-shadow:none}
+.spicy .seg button.on{background:#ff3d6e;border-color:#ff3d6e;color:#fff}
+.hotcard{border-radius:28px;padding:24px;min-height:320px;display:flex;flex-direction:column;justify-content:space-between;gap:18px;color:#fff;background:linear-gradient(160deg,#ff3d6e,#7a0f35)}
+.hotcard textarea::placeholder{color:#ffffffb3}
+.hotcard.plus{background:linear-gradient(160deg,#c0124a,#3b0618)}
+.hotcard .txt{font-size:clamp(24px,7vw,31px);font-weight:800;line-height:1.15;text-wrap:balance}
+.hotcard .chip{background:#ffffff2e;color:#fff}
+.consent{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:16px;padding:12px;font:16px Rubik,sans-serif;cursor:pointer;margin-top:8px;min-height:56px}
+.consent.on{border-color:#ff3d6e;background:#ff3d6e22}
+.consent .box{width:26px;height:26px;border-radius:8px;border:2px solid currentColor;display:grid;place-items:center;flex:none;font-weight:800}
+.mont{position:relative;width:100%;max-width:360px;aspect-ratio:9/16;max-height:68vh;margin:0 auto;border-radius:24px;overflow:hidden;background:#1d0f14}
+.mont .fr{position:absolute;inset:0;animation:kb 2.6s ease-out forwards}
+.mont img,.mont .ph{width:100%;height:100%;object-fit:cover;border-radius:0;aspect-ratio:auto}
+.mont .cap{position:absolute;left:0;right:0;bottom:0;padding:60px 18px 20px;background:linear-gradient(transparent,#000a);color:#fff;font-weight:700;font-size:20px}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.1)}}
+.mash{display:grid;gap:10px}
+.mash div{border-radius:20px;padding:16px 18px;color:#1d0f14}
+.mash small{display:block;font-size:14px;opacity:.75}
+.mash b{font-size:24px;line-height:1.15}
+.sw{width:36px;height:36px;border-radius:50%;border:3px solid var(--line);cursor:pointer;flex:none}
+.sw.on{border-color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.pop,.sheet>div,.mont .fr{animation:none}}
+@media(max-width:380px){h1{font-size:28px}.opt{font-size:15px}.week{grid-template-columns:34px repeat(7,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav class="nav" aria-label="Navigation"><div id="nav"></div></nav>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+{
+/* ---------- utilitaires ---------- */
+const pad=n=>String(n).padStart(2,"0");
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const dIdx=d=>(d.getDay()+6)%7;
+const toMin=t=>{const [h,m]=t.split(":").map(Number);return h*60+m};
+const fromMin=m=>`${pad(Math.floor(m/60))}h${pad(m%60)}`.replace(/h00$/,"h");
+const daysBetween=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+const fr=(s,o)=>parse(s).toLocaleDateString("fr-FR",o||{weekday:"long",day:"numeric",month:"long"});
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const weekKey=d=>{const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return t.getUTCFullYear()+"-S"+Math.ceil(((t-y)/864e5+1)/7)};
+const TODAY=iso(new Date()),DAYS=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"];
+const COL=["#ffd23f","#5b8cff"];
+
+/* ---------- contenu ---------- */
+const QUIT={
+quotidien:["Qui se lève en premier le matin ?","Qui laisse traîner ses chaussettes partout ?","Qui finit le lait sans en racheter ?","Qui passe le plus de temps dans la salle de bain ?","Qui oublie de fermer la porte à clé ?","Qui est le plus maniaque du ménage ?","Qui commande le plus sur internet ?","Qui laisse la vaisselle « tremper » pendant des jours ?","Qui monopolise la télécommande ?","Qui choisit la série du soir ?","Qui répond le plus vite aux messages ?","Qui oublie toujours de recharger son téléphone ?","Qui fait les courses avec une liste ?","Qui grignote en cachette ?","Qui met le chauffage à fond ?","Qui chante dans la voiture ?","Qui conduit le mieux ?","Qui se perd même avec un GPS ?","Qui fait la plus longue grasse mat' ?","Qui s'endort en premier le soir ?","Qui prend toute la place dans le lit ?","Qui vole les frites de l'autre ?","Qui range les courses au mauvais endroit ?","Qui laisse les lumières allumées partout ?","Qui est toujours en retard ?","Qui gère les papiers et les factures ?","Qui cuisine le plus souvent ?","Qui pique la couverture la nuit ?","Qui parle en dormant ?","Qui a le plus de vêtements ?"],
+defauts:["Qui est le plus râleur ?","Qui a le plus de mauvaise foi ?","Qui boude le plus longtemps ?","Qui est le plus jaloux ?","Qui est le plus têtu ?","Qui exagère le plus quand il est malade ?","Qui a la pire mémoire ?","Qui coupe le plus la parole ?","Qui est le plus impatient ?","Qui stresse pour un rien ?","Qui est le plus susceptible ?","Qui ment le plus mal ?","Qui dépense sans compter ?","Qui procrastine le plus ?","Qui est le plus radin ?","Qui est le plus dramatique ?","Qui devient insupportable quand il a faim ?","Qui n'admet jamais avoir tort ?","Qui est le plus tête en l'air ?","Qui est le plus mauvais perdant ?","Qui spoile les séries ?","Qui raconte toujours les mêmes histoires ?","Qui critique le plus les gens en rentrant de soirée ?","Qui est le plus accro à son téléphone ?","Qui triche aux jeux de société ?","Qui fait le plus de caprices ?","Qui est le plus flemmard le dimanche ?","Qui s'énerve le plus au volant ?","Qui fait semblant d'écouter ?","Qui a le plus mauvais caractère au réveil ?"],
+romantique:["Qui a fait le premier pas ?","Qui a dit « je t'aime » en premier ?","Qui est le plus romantique ?","Qui offre les meilleurs cadeaux ?","Qui réclame le plus de câlins ?","Qui envoie le plus de messages mignons ?","Qui pleure le plus devant un film d'amour ?","Qui se souvient le mieux de notre premier rendez-vous ?","Qui organise les meilleures surprises ?","Qui est tombé amoureux en premier ?","Qui fait le plus de compliments ?","Qui est le plus fleur bleue ?","Qui garde les petits souvenirs (tickets, mots, bouchons) ?","Qui dit « bonne nuit » en premier ?","Qui fait le plus de bisous ?","Qui écrit les plus beaux mots doux ?","Qui pense le plus à l'autre dans la journée ?","Qui s'excuse en premier après une dispute ?","Qui a le plus de photos de l'autre dans son téléphone ?","Qui est le plus fier de l'autre ?","Qui prépare le meilleur petit-déj au lit ?","Qui choisit les sorties en amoureux ?","Qui serait le plus perdu sans l'autre ?","Qui a le plus changé depuis qu'on est ensemble ?","Qui drague le mieux ?","Qui rougit le plus facilement ?","Qui veut le plus de câlins le matin ?","Qui a eu le coup de foudre ?","Qui parle le plus de l'autre à ses amis ?","Qui ferait la demande ?"],
+soiree:["Qui finit toujours la soirée en dansant ?","Qui part le premier des soirées ?","Qui raconte des secrets après deux verres ?","Qui chante le plus fort au karaoké ?","Qui se fait le plus d'amis en soirée ?","Qui envoie des messages gênants à 3 h du matin ?","Qui est le plus drôle en soirée ?","Qui a la pire gueule de bois le lendemain ?","Qui dit « on rentre tôt » et ne rentre jamais tôt ?","Qui gagnerait un quiz de culture générale ?","Qui serait le premier éliminé de Koh-Lanta ?","Qui survivrait le plus longtemps dans un film d'horreur ?","Qui ferait le pire candidat de télé-réalité ?","Qui deviendrait une star de TikTok ?","Qui ferait le plus mauvais espion ?","Qui gagnerait une bataille de polochons ?","Qui paniquerait en premier en cas d'invasion de zombies ?","Qui se ferait arnaquer le plus facilement ?","Qui gagnerait au poker ?","Qui serait le pire colocataire ?","Qui commande toujours le plat le plus bizarre ?","Qui prend le plus de selfies ?","Qui oublie le prénom des gens ?","Qui fait les pires blagues ?","Qui rit le plus à ses propres blagues ?","Qui est le plus mauvais danseur ?","Qui se met toujours au premier plan sur les photos ?","Qui serait le plus nul en camping ?","Qui raconte le mieux les histoires ?","Qui perd toujours ses affaires en soirée ?"],
+futur:["Qui voudra le plus d'enfants ?","Qui sera le parent le plus strict ?","Qui sera le parent le plus cool ?","Qui choisira le prénom des enfants ?","Qui voudrait vivre à l'étranger ?","Qui voudra un animal en premier ?","Qui gagnera le plus d'argent ?","Qui sera le plus célèbre ?","Qui prendra sa retraite en premier ?","Qui rêve d'une maison à la campagne ?","Qui organisera le mariage ?","Qui pleurera le plus au mariage ?","Qui deviendra le plus grincheux en vieillissant ?","Qui aura des cheveux blancs en premier ?","Qui changera de métier ?","Qui voudra faire le tour du monde ?","Qui gérera l'argent du couple ?","Qui s'occupera de la déco de la maison ?","Qui se mettra au jardinage ?","Qui apprendra une nouvelle langue ?","Qui lancera son entreprise ?","Qui courra un marathon ?","Qui restera jeune dans sa tête ?","Qui sera le meilleur grand-parent ?","Qui voudra déménager le plus souvent ?","Qui se souviendra de cette partie dans 10 ans ?","Qui s'offrira la voiture de ses rêves ?","Qui partira en week-end sur un coup de tête ?","Qui écrira un livre ?","Qui aura la plus belle carrière ?"]};
+const QUI_THEMES=[["quotidien","Le quotidien"],["defauts","Nos petits défauts"],["romantique","Romantique"],["soiree","En soirée"],["futur","Le futur"]];
+const QUI=Object.values(QUIT).flat();
+const TREND=["Tu m'aimerais encore si j'étais un ver de terre ?|Oui|Non|Ça dépend","Ton « Empire romain », le sujet auquel tu penses tout le temps, c'est plutôt…|La bouffe|Le boulot|Nous deux","Si je te montre un oiseau par la fenêtre, tu…|Regardes|Dis « ok »|Ignores","On gagne 1 000 € ce soir, on…|Part en week-end|Épargne|Fait un gros resto","Si on échangeait nos corps une journée, tu ferais d'abord…|Dormir|Lire mes messages|Faire du sport","Le date parfait, c'est…|Canapé + série|Resto chic|Petite aventure","Je t'offre une fleur ou une pizza ?|La fleur|La pizza|Les deux","Notre couple, c'est quel animal ?|Deux loutres|Deux chats|Un chat et un chien","Si on était une série, ce serait…|Une comédie|Un drame|Un thriller","On part demain, on choisit…|La mer|La montagne|Une grande ville","Si j'étais un objet de la maison, je serais…|Le canapé|Le frigo|Le grille-pain","Tu sauves qui en premier : moi ou notre futur chien ?|Toi|Le chien|Je réfléchis","Si on était dans un film, je serais…|Le héros|Le méchant|Le figurant","Si je devenais un fantôme, tu…|Restes avec moi|Appelles un exorciste|Déménages","Je suis un pingouin, tu m'aimes encore ?|Oui|Non|Seulement si tu danses","Perdus dans la forêt, qui survit ?|Toi|Moi|Personne","Tu préfères que je sente la frite ou le chien mouillé ?|La frite|Le chien mouillé|Je pars","On gagne un voyage dans l'espace, tu…|Pars direct|Refuses|Envoies ta mère","Je me réveille avec la voix de Donald Duck, tu…|Ris|Pleures|Enregistres tout","Pour notre mariage, le thème serait…|Chic|Disney|Fast-food","Si je deviens célèbre sur TikTok, ce sera pour…|Mes danses|Mes chutes|Mes recettes","Je me transforme en pigeon pour une journée, tu…|Me nourris|M'adoptes|Me filmes","Notre couple en plat, c'est…|Une raclette|Des sushis|Un kebab","En personnages de jeu vidéo, on serait…|Mario et Peach|Des Sims|Des zombies","Tu préfères une semaine sans téléphone ou sans moi ?|Sans téléphone|Sans toi|Question piège","Si je disais « on adopte un lama », tu…|Dis oui|Dis non|Demandes son prénom","Notre chanson de couple, c'est plutôt…|Une ballade|Un tube de l'été|Un générique de dessin animé","Si on ouvrait un resto ensemble, ce serait…|Une crêperie|Un food truck|Une faillite","Si on échangeait nos téléphones une journée…|Aucun souci|Panique totale|Ça dépend des messages","Le pire cadeau que je pourrais t'offrir…|Des chaussettes|Une plante|Un cours de cuisine","Si on était des animaux, tu serais…|Un paresseux|Un chat|Un golden retriever","Une journée sans aucune règle, on fait…|Rien du tout|Une folie|Un marathon de séries","Si j'avais un bouton « pause » sur toi, je l'utiliserais…|Jamais|Quand tu râles|Pendant les matchs","Tu préfères que je chante tout le temps ou que je parle en rimes ?|Chanter|Les rimes|Le silence","Si notre vie était une émission télé, ce serait…|Une téléréalité|Un documentaire|Une sitcom","Je deviens minuscule comme une fourmi, tu…|Me mets dans ta poche|Me perds|M'écrases (oups)","Notre plus gros risque de dispute en vacances…|L'itinéraire|La bouffe|Les photos","Je me déguise en dinosaure pour la soirée, tu…|Me suis|Fais semblant de pas me connaître|Prends 200 photos","La vraie raison pour laquelle tu m'aimes…|Mon humour|Ma cuisine|Mon Wi-Fi","Si on devait vivre dans un dessin animé, ce serait…|Les Simpson|Un Disney|Bob l'éponge"].map(s=>{const [q,...o]=s.split("|");return [q,o]});
+const CONNAIS=["Ce qui détend le plus {X}|Une série|Du sport|Dormir|Sortir","Le plat dont {X} ne se lasse jamais|Pâtes|Pizza|Sushi|Burger","Ce que {X} ferait d'un jour off surprise|Grasse mat'|Balade|Voir des amis|Shopping","La plus grande peur de {X}|Les araignées|Le vide|Le noir|Rater sa vie","Le super-pouvoir rêvé de {X}|Voler|Se téléporter|Lire les pensées|Arrêter le temps","Ce qui énerve le plus {X}|Le retard|Le bruit|L'injustice|Avoir faim","La saison préférée de {X}|Printemps|Été|Automne|Hiver","Ce que {X} prendrait sur une île déserte|Son téléphone|Un livre|De la musique|Un couteau","La boisson préférée de {X}|Café|Thé|Soda|Jus de fruits","Le genre de film préféré de {X}|Comédie|Action|Horreur|Romance","Le petit-déj idéal de {X}|Salé|Sucré|Juste un café|Rien du tout","Le dessert préféré de {X}|Chocolat|Fruits|Glace|Pâtisserie","La destination de rêve de {X}|Japon|États-Unis|Une île paradisiaque|Road trip en Europe","Le moment préféré de la journée pour {X}|Le matin|Le midi|Le soir|La nuit","Ce que fait {X} quand le stress monte|En parle|Fait du sport|S'isole|Mange","Ce que {X} remarque en premier chez quelqu'un|Le sourire|Les yeux|Le style|L'humour","Le cadeau qui ferait le plus plaisir à {X}|Un voyage|Un objet|Une surprise|Du temps ensemble","Ce qui fait le plus sentir aimé·e {X}|Les mots|Les câlins|Les cadeaux|Les services rendus","La musique que {X} écoute en boucle|Rap|Pop|Rock|Électro","Ce que {X} fait en premier en rentrant|Se changer|Manger|Le téléphone|Le canapé","Le défaut que {X} reconnaît volontiers|Têtu·e|Impatient·e|Tête en l'air|Râleur·se","Le métier rêvé de {X} quand il ou elle était petit·e|Pompier ou policier|Star|Docteur|Sportif·ve","L'animal préféré de {X}|Chien|Chat|Animal exotique|Aucun","Le sport que {X} préfère regarder|Foot|Tennis|Basket|Aucun","Le pire cauchemar de {X} en soirée|Ne connaître personne|Devoir danser|Être malade|Rentrer tard","La qualité dont {X} est le plus fier ou fière|Gentillesse|Humour|Courage|Intelligence","Ce que {X} ferait avec un million|Voyager|Acheter une maison|Investir|En donner beaucoup","La matière préférée de {X} à l'école|Maths|Français|Sport|Histoire","L'appli que {X} ouvre le plus|TikTok|Instagram|WhatsApp|YouTube","Le moment préféré de {X} avec moi|Les câlins|Les sorties|Les repas|Les fous rires","Comment {X} aime être consolé·e|Un câlin|Des mots|Du chocolat|Qu'on le ou la laisse tranquille","Les vacances idéales de {X}|Plage|Montagne|Ville|Nature","Le plat que {X} cuisine le mieux|Des pâtes|Un gâteau|Un plat de famille|Rien du tout","Ce que {X} ne pourrait jamais manger|Abats|Escargots|Huîtres|Insectes","La plus grosse dépense de {X} ce mois-ci|Bouffe|Vêtements|Sorties|Essence","Ce qui fait rire {X} à coup sûr|Les chutes|Les blagues nulles|Les imitations|Les vidéos d'animaux","La couleur préférée de {X}|Bleu|Noir|Rouge|Vert","La série que {X} pourrait revoir à l'infini|Friends|The Office|Une série policière|Un dessin animé","Le métier que {X} choisirait s'il ou elle recommençait|Artiste|Entrepreneur|Médecin|Voyageur","Ce que {X} préfère dans notre couple|La complicité|Les rires|La tendresse|La confiance","L'heure du coucher de {X} en semaine|Avant 22 h|22 h – 23 h|23 h – minuit|Après minuit","Le pire défaut chez les autres pour {X}|Le mensonge|L'égoïsme|L'arrogance|La radinerie","Ce que {X} sauverait en premier d'un incendie|Son téléphone|Les photos|Les papiers|Son doudou","La phrase que {X} dit le plus|« J'ai faim »|« Je suis crevé·e »|« T'as vu ? »|« Attends »","La boisson de {X} en soirée|Bière|Vin|Cocktail|Sans alcool","Le style vestimentaire de {X}|Sport|Chic|Décontracté|Comme ça vient","La tâche ménagère que {X} déteste|Vaisselle|Lessive|Aspirateur|Courses","Le jeu préféré de {X}|Jeux vidéo|Jeux de cartes|Jeux de société|Quiz","Ce qui rend {X} nostalgique|L'enfance|Les vacances|Une vieille chanson|Nos débuts","La célébrité que {X} aimerait rencontrer|Un sportif|Un chanteur|Un acteur|Un youtubeur","Le repas idéal de {X} un dimanche|Brunch|Raclette|Barbecue|Resto","Le moyen de transport préféré de {X}|Voiture|Train|Avion|Vélo","Ce que fait {X} quand il ou elle n'arrive pas à dormir|Téléphone|Lire|Compter les moutons|Me réveiller","Le compliment préféré de {X}|Sur son physique|Sur son intelligence|Sur son humour|Sur sa gentillesse","Le souvenir d'enfance préféré de {X}|Les vacances|Noël|Les grands-parents|L'école","L'odeur préférée de {X}|Le café|Le pain chaud|La pluie|Mon parfum","Ce que {X} aimerait apprendre|Une langue|Un instrument|À cuisiner|Un sport","Comment {X} réagit à une mauvaise nouvelle|Pleure|S'énerve|Reste calme|Fait de l'humour","Le plus grand rêve de {X}|Fonder une famille|Voyager|Réussir sa carrière|Être heureux·se, simplement","Le meilleur moment de notre histoire pour {X}|Notre rencontre|Notre premier voyage|Notre premier « je t'aime »|Aujourd'hui"].map(s=>{const [q,...o]=s.split("|");return [q,o]});
+const MOTS=["PLAGE","FLEUR","COEUR","SUCRE","POMME","TIGRE","NUAGE","LIVRE","PIANO","DANSE","VOILE","SALON","TARTE","CRABE","LAPIN","BISOU","ROUGE","NEIGE","PIZZA","SOFAS","VELOS","CINES","PLUIE","DOUCE","FETES","OMBRE","MANGE","REVES","CALME","TERRE"];
+const DESSINS=["Un chat","La tour Eiffel","Une pizza","Un baiser","Un avion","Notre lit","Un dinosaure","Une plage","Un fantôme","Une fusée","Un cœur brisé","Un escargot"];
+const GESTES=["Préparer son petit-déj demain","Lui envoyer un message d'encouragement à midi","Faire les courses à sa place","Lui laisser un mot sur son oreiller","Commander son plat préféré un soir","Prendre ses tâches de la semaine"];
+const BESOINS=["Du calme","Sortir","Du soutien","De l'aide pour les tâches"];
+/* Trend de la semaine : pour en publier une nouvelle, ajoute-la en haut de cette liste.
+   k = duel (questions), paint (dessin à deux), mash (soirée tirée au sort), montage (photos) */
+const TRENDS=[
+ {id:"moon",date:"2026-11-30",t:"My Moon My Man",d:"La trend du moment : un montage de vos photos de couple qui défile sur le son « My Moon My Man ». Ici, l'appli le fait toute seule avec vos souvenirs.",k:"montage"},
+ {id:"paint",date:"2026-11-23",t:"Paint your partner",d:"Chacun dessine l'autre en secret, puis on révèle les deux portraits en même temps. Plus c'est raté, mieux c'est.",k:"paint"},
+ {id:"mash",date:"2026-11-16",t:"Date Night M.A.S.H.",d:"Le hasard décide de toute votre soirée : le resto, l'activité et le dessert. Un seul relancer autorisé, ensuite pas le droit de refuser.",k:"mash"},
+ {id:"absurde",date:"2026-11-09",t:"Les questions absurdes",d:"Le ver de terre, l'Empire romain, le bird test… les classiques des réseaux qu'on ne se lasse pas de se poser.",k:"duel"}];
+const DESSERTS=["Crêpes","Glace","Fondant au chocolat","Tiramisu","Gaufres","Cookies maison","Fraises chantilly","Churros","Pancakes","Mochis"];
+const PENS=["#1d0f14","#e2385a","#5b8cff","#1a9e6f","#ffb000","#a05cff"];
+const HOT={
+ hot:{q:["À quel moment tu m'as trouvé·e le plus attirant·e ?","Quelle partie de mon corps tu préfères ?","Notre meilleur baiser, c'était où et quand ?","Qu'est-ce qui t'attire chez moi sans que je le sache ?","Un endroit inhabituel où tu aimerais qu'on s'embrasse ?","Quelle tenue tu aimerais me voir porter ?","Réveillé·e par des bisous ou par des caresses ?","Ton souvenir le plus sensuel avec moi ?","Qu'est-ce que tu n'oses pas encore me demander ?","Quel compliment physique tu aimerais entendre plus souvent ?","Lumière allumée ou éteinte, et pourquoi ?","Un film ou une série qui t'a donné des idées ?","Qu'est-ce qui te met dans l'ambiance en une seconde ?","Le moment de la journée où tu as le plus envie de moi ?"],
+  d:["Embrasse-moi dans le cou pendant 10 secondes.","Murmure-moi à l'oreille ce que tu penses de moi là, maintenant.","Masse-moi les épaules pendant une minute.","Fais-moi un compliment sur mon corps en me regardant dans les yeux.","Embrasse un endroit de mon corps que tu n'embrasses jamais.","Slow collé-serré sur la chanson de ton choix.","Regarde-moi dans les yeux 30 secondes sans rire.","Choisis un endroit où je dois t'embrasser.","Enlève-moi un accessoire (montre, bijou, chaussettes) le plus lentement possible.","Caresse-moi le dos du bout des doigts pendant une minute, sans parler."]},
+ plus:{q:["Ton fantasme que tu ne m'as jamais avoué ?","Qu'est-ce que tu aimerais que je te fasse ce soir ?","Ce que je fais au lit et que tu adores ?","Une chose que tu aimerais essayer avec moi, au moins une fois ?","Plutôt doux et lent, ou passionné et rapide ?","L'endroit le plus fou où tu aimerais faire l'amour ?","Ta zone la plus sensible ?","Tu préfères mener ou te laisser guider ?","Un jeu de rôle qui te tenterait ?","Ce qui t'a le plus excité·e chez moi la dernière fois ?","Un accessoire ou un jouet que tu aimerais tester ?","Ce qui te fait perdre la tête pendant les préliminaires ?","Le mot ou la phrase qui t'excite quand je le dis ?","Ce que tu aimerais qu'on fasse plus souvent ?","Qu'est-ce que tu as envie qu'on fasse dès que ce jeu est fini ?","Raconte le moment exact où tu as eu envie de moi aujourd'hui.","Si tu pouvais m'imposer une seule chose ce soir, ce serait quoi ?","Le geste de ma part qui te rend complètement fou ou folle ?","Où veux-tu que je t'embrasse en premier, là, tout de suite ?","La dernière pensée coquine que tu as eue sur moi ?","Raconte notre meilleure nuit comme si tu la revivais.","Tu préfères que je te déshabille lentement ou vite ?","Ce que tu aimerais que je te murmure pendant qu'on fait l'amour ?","Sur 10, à quel point tu as envie de moi en ce moment ? Prouve-le.","Ce que tu voudrais que je porte (ou pas) en t'attendant ce soir ?","La position qui te fait le plus d'effet, et pourquoi ?"],
+  d:["Enlève un vêtement de ton choix.","Enlève-moi un vêtement de mon choix.","Bande-moi les yeux et embrasse-moi où tu veux pendant une minute.","Décris-moi à l'oreille ce que tu vas me faire tout à l'heure.","Masse-moi le dos avec de l'huile pendant deux minutes.","Choisis le prochain défi pour moi.","Embrasse-moi le ventre, du nombril jusqu'à la ceinture.","Pendant deux minutes, je n'ai pas le droit de te toucher. Toi, tu fais ce que tu veux.","Guide mes mains pour me montrer comment tu aimes être caressé·e.","Fais glisser un glaçon où tu veux sur moi pendant 30 secondes.","Embrasse-moi comme si c'était notre première fois, pendant 30 secondes.","Assieds-toi sur mes genoux, face à moi, jusqu'à la prochaine carte.","Termine la partie en sous-vêtements.","Embrasse-moi lentement, du cou jusqu'à l'épaule.","Choisis la pièce où on finit la soirée.","Déshabille-moi d'un vêtement avec les dents.","Dis-moi trois choses que tu as envie de me faire, en me regardant dans les yeux.","Une minute de câlin les yeux fermés, mains libres.","Dernière carte : vous arrêtez le jeu et vous filez dans la chambre."]}};
+const FAR={hot:["Décris ce que tu portes en ce moment.","Écris ce que tu ferais si j'étais à côté de toi, là.","Raconte la dernière fois que tu as pensé à moi de façon coquine.","Qu'est-ce que tu aimerais trouver en arrivant chez moi ?","Écris-moi le message que tu aimerais recevoir de moi ce soir.","Qu'est-ce qui te manque le plus de moi, physiquement, là tout de suite ?"],
+ plus:["Décris ce que tu me fais à nos retrouvailles, étape par étape.","Raconte ton dernier rêve coquin avec moi.","Si j'étais dans ton lit maintenant, par où tu commencerais ?","Écris trois mots qui me donneront envie de te rejoindre tout de suite.","Qu'est-ce que je dois porter pour nos retrouvailles ?","Décris le baiser que tu me donnes en ouvrant la porte.","Ce que tu as envie de me faire et que tu n'as jamais osé écrire ?"]};
+const ENVIES=["Un massage sensuel à l'huile","Prendre une douche ensemble","Les yeux bandés","Un jeu de rôle","Une tenue ou de la lingerie spéciale","Faire l'amour ailleurs que dans la chambre","Un week-end à deux sans téléphone","Se photographier ou se filmer (pour nous seulement)","Utiliser un jouet","Lire ou écouter une histoire érotique ensemble","Une soirée entière de préliminaires","Mener / me laisser mener","Être attaché·e (tout doux)","Parler crûment","Un lieu inhabituel mais privé (location, jardin…)","Des messages coquins pendant la journée","Un bain avec des bougies","Un strip-tease","Un câlin du matin qui dure","Essayer une nouvelle position par mois"];
+
+/* ---------- données ---------- */
+function seed(){
+  const T=new Date(),d=n=>iso(addDays(T,n));
+  return {v:2,names:["Inès","Léo"],me:0,code:"LUNE-"+(1000+Math.floor(Math.random()*9000)),sample:true,
+  busy:[...[0,1,2,3,4].map(i=>({id:uid(),p:0,day:i,s:"08:00",e:"18:00",l:"Stage"})),{id:uid(),p:0,day:2,s:"18:00",e:"23:30",l:"Garde"},...[0,1,3,4,5].map(i=>({id:uid(),p:1,day:i,s:"09:00",e:"17:30",l:"Boulot"})),{id:uid(),p:1,day:1,s:"19:00",e:"21:00",l:"Foot"}],
+  ideas:[{id:uid(),t:"Resto thaï de la rue Solférino",dur:120,b:2,io:"in"},{id:uid(),t:"Soirée crêpes + film",dur:150,b:0,io:"in"},{id:uid(),t:"Balade au parc de la Citadelle",dur:90,b:0,io:"out"},{id:uid(),t:"Bowling",dur:90,b:1,io:"in"},{id:uid(),t:"Escape game",dur:90,b:2,io:"in"},{id:uid(),t:"Footing ensemble",dur:60,b:0,io:"out"},{id:uid(),t:"Brunch du dimanche",dur:120,b:1,io:"in"},{id:uid(),t:"Coucher de soleil à la plage",dur:180,b:0,io:"out"},{id:uid(),t:"Cours de cuisine à la maison",dur:120,b:1,io:"in"},{id:uid(),t:"Ciné",dur:150,b:1,io:"in"}],
+  moments:[{id:uid(),t:"Bowling",date:d(2),s:"19:00",e:"20:30",done:false},{id:uid(),t:"Brunch du dimanche",date:d(-5),s:"11:00",e:"13:00",done:true}],
+  checkin:{},
+  tasks:[{id:uid(),t:"Prendre RDV chez le garagiste",w:3,p:1,done:false},{id:uid(),t:"Payer le loyer",w:2,p:0,done:true,at:d(-3)},{id:uid(),t:"Faire les courses",w:2,p:1,done:true,at:d(-2)},{id:uid(),t:"Penser au cadeau d'anniversaire de ta mère",w:3,p:0,done:true,at:d(-6)},{id:uid(),t:"Sortir les poubelles",w:1,p:1,done:true,at:d(-1)},{id:uid(),t:"Réserver le week-end à Bruges",w:3,p:0,done:false},{id:uid(),t:"Lessive",w:1,p:0,done:true,at:d(-1)},{id:uid(),t:"Appeler l'assurance",w:2,p:1,done:false}],
+  lists:{courses:[{id:uid(),t:"Lait d'avoine",done:false},{id:uid(),t:"Pâtes",done:false},{id:uid(),t:"Avocats",done:true}],films:[{id:uid(),t:"Past Lives",done:false},{id:uid(),t:"Le Comte de Monte-Cristo",done:true},{id:uid(),t:"Une série coréenne au hasard",done:false}],restos:[{id:uid(),t:"Le petit japonais de Wazemmes",done:false},{id:uid(),t:"La crêperie du Vieux-Lille",done:true}],cadeaux:[{id:uid(),t:"Montre de running",done:false,by:0,for:1},{id:uid(),t:"Places de concert",done:false,by:1,for:0}]},
+  thumbs:[{from:1,at:Date.now()-36e5*3},{from:1,at:Date.now()-36e5}],
+  scores:{qui:[72],connais:[],trend:[]},
+  word:{},
+  bets:[{id:uid(),t:"Léo ne tient pas une semaine sans sucre",by:0,gage:"Massage de 20 minutes",open:true}],
+  bons:[{id:uid(),from:1,to:0,t:"Un petit-déj au lit",used:false},{id:uid(),from:0,to:1,t:"Je choisis le film sans discuter",used:true}],
+  souvenirs:[{id:uid(),t:"Brunch du dimanche",date:d(-5),place:"Le Pain Quotidien",city:"Lille",e:[{text:"Les pancakes étaient énormes, on a fini à 14h."},{text:"Elle a volé la moitié de mon assiette."}]},{id:uid(),t:"Week-end à Bruges",date:d(-40),place:"Canaux de Bruges",city:"Bruges",e:[{text:"Le tour en bateau sous la pluie."},{text:"Les gaufres. Juste les gaufres."}]},{id:uid(),t:"Concert en plein air",date:d(-75),place:"Citadelle",city:"Lille",e:[{text:"On a dansé comme des fous."},null]}],
+  capsules:[{id:uid(),from:1,to:0,msg:"Bravo pour tes partiels. Je suis fier de toi, ce soir c'est moi qui cuisine.",mode:"date",date:d(9),opened:false},{id:uid(),from:1,to:0,msg:"Respire. Tu gères bien plus que tu crois. Et je suis là.",mode:"quand",cond:"Quand tu stresses",opened:false}],
+  dates:[{id:uid(),t:"Nos 2 ans",date:d(23)},{id:uid(),t:"Week-end à Amsterdam",date:d(48)}],
+  league:[{id:uid(),n:"Léa & Tom",pts:7},{id:uid(),n:"Sarah & Malik",pts:5},{id:uid(),n:"Inès & Léo",pts:6}],
+  chooser:[{p:0,date:d(-6)},{p:1,date:d(-4)},{p:0,date:d(-2)}]};
+}
+/* ---------- mode : démo (un seul téléphone) ou connecté (Supabase) ---------- */
+const CFG=window.ND_CONFIG||{};
+const CLOUD=!!(CFG.url&&CFG.key&&window.supabase&&window.supabase.createClient)&&(()=>{try{return localStorage.getItem("nd-mode")!=="demo"}catch(e){return true}})();
+const sb=CLOUD?window.supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true}}):null;
+const COLLS=["busy","ideas","moments","tasks","bets","bons","souvenirs","capsules","dates","league","hotLog","thumbs","chooser"];
+function emptyD(){return {v:2,names:["Moi","Partenaire"],me:0,code:"",sample:false,busy:[],ideas:[],moments:[],checkin:{},tasks:[],lists:{courses:[],films:[],restos:[],cadeaux:[]},thumbs:[],scores:{qui:[],connais:[],trend:[]},word:null,bets:[],bons:[],souvenirs:[],capsules:[],dates:[],league:[],chooser:[],envies:[null,null],hotLog:[],seen:{}}}
+function flatten(x){
+  const f={};
+  COLLS.forEach(c=>(x[c]||[]).forEach(it=>{if(!it.id)it.id=uid();f[`a:${c}/${it.id}`]=it}));
+  Object.entries(x.lists||{}).forEach(([c,L])=>L.forEach(it=>{if(!it.id)it.id=uid();f[`l:${c}/${it.id}`]=it}));
+  const w=x.word;if(w&&w.day)[0,1].forEach(p=>{const q=w.p[p];if(q&&(q.g.length||q.done))f["w:"+p]={day:w.day,g:q.g,done:q.done,won:q.won}});
+  Object.entries(x.checkin||{}).forEach(([k,a])=>[0,1].forEach(p=>{if(a&&a[p])f[`ck:${k}:${p}`]=a[p]}));
+  [0,1].forEach(p=>{if(x.envies&&x.envies[p])f["ev:"+p]=x.envies[p]});
+  f["o:scores"]=x.scores;f["o:seen"]=x.seen||{};
+  return f;
+}
+function unflatten(f,meta){
+  const d=emptyD(),cl=v=>JSON.parse(JSON.stringify(v));
+  for(const k in f){const v=cl(f[k]);if(v==null)continue;let m;
+    if(m=k.match(/^a:(\w+)\//)){if(d[m[1]])d[m[1]].push(v)}
+    else if(m=k.match(/^l:(\w+)\//)){(d.lists[m[1]]=d.lists[m[1]]||[]).push(v)}
+    else if(m=k.match(/^w:([01])$/)){if(v.day===TODAY){if(!d.word)d.word={day:TODAY,p:[{g:[],done:false},{g:[],done:false}]};d.word.p[+m[1]]={g:v.g||[],done:!!v.done,won:!!v.won}}}
+    else if(m=k.match(/^ck:(.+):([01])$/)){(d.checkin[m[1]]=d.checkin[m[1]]||[null,null])[+m[2]]=v}
+    else if(m=k.match(/^ev:([01])$/)){d.envies[+m[1]]=v}
+    else if(k==="o:scores")d.scores=Object.assign({qui:[],connais:[],trend:[]},v);
+    else if(k==="o:seen")d.seen=v;}
+  d.thumbs.sort((a,b)=>a.at-b.at);
+  if(meta){d.names=[meta.names[0]||"?",meta.names[1]||"Partenaire"];d.me=meta.slot;d.code=meta.code;d.partnerMissing=!meta.names[1]}
+  return d;
+}
+let C=null,D;
+if(CLOUD){try{C=JSON.parse(localStorage.getItem("nd-cloud"))}catch(e){}D=C&&C.meta?unflatten(C.local||C.base,C.meta):emptyD()}
+else{try{D=JSON.parse(localStorage.getItem("nousdeux"))}catch(e){}if(!D||D.v!==2)D=seed()}
+if(!D.envies)D.envies=[null,null];
+if(!D.hotLog)D.hotLog=[];
+const J=JSON.stringify;
+const keepCache=()=>{if(!C)return;try{C.local=flatten(D);localStorage.setItem("nd-cloud",J(C))}catch(e){}};
+const ownKey=k=>/^(a|l):/.test(k)||(/^(ev|ck|w):/.test(k)&&k.endsWith(":"+D.me));
+let syncing=false,again=false,stimer=null,netOk=true;
+const schedSync=ms=>{clearTimeout(stimer);stimer=setTimeout(sync,ms)};
+async function sync(){
+  if(!CLOUD||!C||!C.meta)return;
+  if(syncing){again=true;return}
+  syncing=true;
+  try{
+    const snap=JSON.parse(J(flatten(D))),set={},del=[];
+    for(const k in snap)if(J(snap[k])!==J(C.base[k]))set[k]=snap[k];
+    for(const k in C.base)if(!(k in snap)&&ownKey(k))del.push(k);
+    if(Object.keys(set).length||del.length){const r=await sb.rpc("put_items",{p_set:set,p_del:del});if(r.error)throw r.error;for(const k in set)C.base[k]=set[k];del.forEach(k=>delete C.base[k])}
+    const g=await sb.rpc("get_items",{p_since:C.since||null});if(g.error)throw g.error;
+    let changed=false;
+    (g.data.items||[]).forEach(it=>{if(J(C.base[it.k])!==J(it.v)){C.base[it.k]=it.v;changed=true}});
+    (g.data.deleted||[]).forEach(k=>{if(k in C.base){delete C.base[k];changed=true}});
+    C.since=g.data.now;
+    if(!C.meta.names[1]||Math.random()<.15){const r=await sb.rpc("my_couple");if(r.data&&J(r.data)!==J(C.meta)){C.meta=r.data;changed=true}}
+    if(changed){
+      const now=flatten(D),edits={},gone=[];
+      for(const k in now)if(J(now[k])!==J(snap[k]))edits[k]=now[k];
+      for(const k in snap)if(!(k in now))gone.push(k);
+      const f={...C.base,...edits};gone.forEach(k=>delete f[k]);
+      D=unflatten(f,C.meta);softRender();
+    }
+    keepCache();
+    if(!netOk){netOk=true;toast("Synchro rétablie")}
+  }catch(e){console.warn("sync",e);if(netOk){netOk=false;toast("Pas de connexion : tes changements partiront plus tard")}
+    if(e&&/no_couple|JWT|auth/i.test(e.message||"")){C=null;try{localStorage.removeItem("nd-cloud")}catch(_){}S.view="welcome";render()}}
+  finally{syncing=false;if(again){again=false;schedSync(300)}}
+}
+function softRender(){
+  const busy=document.querySelector(".sheet")||["INPUT","TEXTAREA","SELECT"].includes(document.activeElement&&document.activeElement.tagName)||["game","draw","paint","hot","montage","welcome","invite"].includes(S.view);
+  if(busy){S.pendingRender=true;return}
+  render();
+}
+/* vidéos des capsules : gardées dans IndexedDB (trop lourdes pour le reste) */
+const idb={open(){return new Promise((res,rej)=>{try{const r=indexedDB.open("nousdeux",1);r.onupgradeneeded=()=>r.result.createObjectStore("v");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})},
+ async put(k,b){const db=await this.open();return new Promise((res,rej)=>{const t=db.transaction("v","readwrite");t.objectStore("v").put(b,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})},
+ async get(k){const db=await this.open();return new Promise((res,rej)=>{const r=db.transaction("v").objectStore("v").get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}};
+const save=()=>{if(CLOUD){keepCache();schedSync(500);return}try{localStorage.setItem("nousdeux",JSON.stringify(D))}catch(e){toast("Mémoire du téléphone pleine : supprime quelques photos")}};
+const N=p=>esc(D.names[p]||"?"),ME=()=>D.me,OT=()=>1-D.me;
+
+/* ---------- dessins ---------- */
+function face(c,v,s){const hair=v?'<path d="M30 22c4-12 30-14 40 0-8-4-28-6-40 0z" fill="#1d0f14"/>':'<path d="M24 34c-2-22 50-26 52 0-6-12-44-14-52 0z" fill="#1d0f14"/><path d="M26 34c-6 10-6 26 0 34M74 34c6 10 6 26 0 34" stroke="#1d0f14" stroke-width="6" fill="none" stroke-linecap="round"/>';
+return `<svg width="${s}" height="${s}" viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="94" rx="30" ry="5" fill="#1d0f14" opacity=".15"/><circle cx="50" cy="52" r="38" fill="${c}" stroke="#1d0f14" stroke-width="4"/><path d="M20 60a32 32 0 0 0 60 0" fill="#1d0f14" opacity=".08"/><circle cx="38" cy="50" r="4.5" fill="#1d0f14"/><circle cx="62" cy="50" r="4.5" fill="#1d0f14"/><circle cx="30" cy="62" r="5" fill="#ff6f8a" opacity=".55"/><circle cx="70" cy="62" r="5" fill="#ff6f8a" opacity=".55"/><path d="M41 64q9 8 18 0" stroke="#1d0f14" stroke-width="4" fill="none" stroke-linecap="round"/>${hair}</svg>`}
+const pf=(p,s)=>face(COL[p],p,s);
+const I={
+sun:'<circle cx="12" cy="12" r="4.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+game:'<rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.4" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/>',
+mem:'<rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="9" cy="11" r="2"/><path d="m3 18 6-5 4 3 3-2 5 4"/>',
+more:'<circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/>',
+task:'<path d="m4 12 5 5L20 6"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1"/>',idea:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',pin:'<path d="M12 21s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+cup:'<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 21h8"/>',star:'<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',heart:'<path d="M12 20s-7-4.4-9-9a4.8 4.8 0 0 1 9-3 4.8 4.8 0 0 1 9 3c-2 4.6-9 9-9 9z"/>',
+pen:'<path d="M4 20l4-1L19 8l-3-3L5 16zM14 6l3 3"/>',dice:'<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.3" fill="currentColor"/><circle cx="15" cy="15" r="1.3" fill="currentColor"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',wheel:'<circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/>'};
+const ic=(n,c)=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${c||"currentColor"}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
+const tile=(icon,bg,t,s,act,extra="")=>`<button class="card tile" data-act="${act}" ${extra}><div class="ico" style="background:${bg}">${ic(icon,"#1d0f14")}</div><div><b>${t}</b><span>${s}</span></div><i>›</i></button>`;
+
+/* ---------- état d'interface ---------- */
+const S={tab:"today",view:"today",G:null,agendaP:0,budget:3,io:"all",listTab:"courses",taskFilter:"open",wordIn:""};
+const app=document.getElementById("app"),nav=document.getElementById("nav");
+function toast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)}
+function sheet(html){close();const s=document.createElement("div");s.className="sheet";s.innerHTML=`<div role="dialog" aria-modal="true">${html}</div>`;s.addEventListener("click",e=>{if(e.target===s)close()});document.body.appendChild(s);const f=s.querySelector("input,textarea");if(f)setTimeout(()=>f.focus(),50)}
+function close(){document.querySelectorAll(".sheet").forEach(s=>s.remove())}
+const val=id=>(document.getElementById(id)?.value||"").trim();
+const head=(t,back="")=>`<div class="top">${back?`<button class="back" data-act="go" data-v="${back}">← Retour</button>`:""}<h1 style="flex:1${back?";font-size:28px":""}">${t}</h1>${meBtn()}</div>`;
+const meBtn=()=>`<button class="me" data-act="switch" aria-label="Changer d'utilisateur">${pf(ME(),34)}<span>${N(ME())}</span></button>`;
+
+/* ---------- calculs ---------- */
+const busyOn=(b,date)=>b.date?b.date===date:b.day===dIdx(parse(date));
+function busyFor(p,date){return D.busy.filter(b=>b.p===p&&busyOn(b,date)).map(b=>[toMin(b.s),toMin(b.e),b.l])}
+const hm=m=>`${pad(Math.floor(m/60))}:${pad(m%60)}`;
+function addMoment(t,date,s,dur){D.moments.push({id:uid(),t,date,s:hm(s),e:hm(Math.min(s+dur,1439)),done:false});save()}
+const BUD=["gratuit","petit budget","on se fait plaisir"];
+function freeSlots(days=7){
+  const out=[],now=new Date(),nowM=now.getHours()*60+now.getMinutes();
+  for(let k=0;k<days;k++){
+    const date=iso(addDays(now,k));
+    let bl=[...busyFor(0,date),...busyFor(1,date),...D.moments.filter(m=>m.date===date).map(m=>[toMin(m.s),toMin(m.e)])];
+    let start=k===0?Math.max(480,Math.ceil((nowM+15)/30)*30):480,end=1410;
+    bl.sort((a,b)=>a[0]-b[0]);
+    let cur=start;
+    for(const [s,e] of bl){if(s>cur&&s-cur>=90)out.push({date,s:cur,e:s});cur=Math.max(cur,e)}
+    if(end-cur>=90)out.push({date,s:cur,e:end});
+  }
+  return out;
+}
+function propose(slot,offset=0){
+  const len=slot.e-slot.s;
+  let c=D.ideas.filter(i=>i.dur<=len&&i.b<=S.budget&&(S.io==="all"||i.io===S.io));
+  if(!c.length)return null;
+  const h=(slot.date+slot.s).split("").reduce((a,ch)=>a+ch.charCodeAt(0),0);
+  return c[(h+offset)%c.length];
+}
+function load(){const m=new Date().toISOString().slice(0,7);const t=[0,0];D.tasks.forEach(x=>{if(x.done&&x.at&&x.at.startsWith(m))t[x.p]+=x.w});return t}
+const wk=()=>weekKey(new Date());
+const ck=()=>D.checkin[wk()]||[null,null];
+function heavy(){const c=ck();return [0,1].filter(p=>c[p]&&(c[p].busy||c[p].energy<=2))}
+const wordOfDay=()=>MOTS[Math.floor(parse(TODAY)/864e5)%MOTS.length];
+const wordState=()=>{if(!D.word||D.word.day!==TODAY)D.word={day:TODAY,p:[{g:[],done:false},{g:[],done:false}]};return D.word};
+function score(g,w){const r=Array(5).fill("n"),left={};for(let i=0;i<5;i++){if(g[i]===w[i])r[i]="g";else left[w[i]]=(left[w[i]]||0)+1}for(let i=0;i<5;i++){if(r[i]!=="g"&&left[g[i]]){r[i]="y";left[g[i]]--}}return r}
+const places=()=>{const m={};D.souvenirs.forEach(s=>{if(s.city){(m[s.city]=m[s.city]||[]).push(s)}});return m};
+const avg=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):null;
+const thumbsToday=p=>D.thumbs.filter(t=>t.from===p&&iso(new Date(t.at))===TODAY).length;
+
+/* ---------- écrans ---------- */
+function vToday(){
+  const sl=freeSlots(7),s=sl[0],idea=s&&propose(s),next=D.moments.filter(m=>!m.done&&m.date>=TODAY).sort((a,b)=>(a.date+a.s).localeCompare(b.date+b.s))[0];
+  const c=ck(),mine=c[ME()],hv=heavy(),got=thumbsToday(OT());
+  const caps=D.capsules.filter(x=>(x.to===ME()||x.to===2)&&!x.opened&&(x.mode==="quand"||x.date<=TODAY));
+  const dd=D.dates.filter(x=>x.date>=TODAY).sort((a,b)=>a.date.localeCompare(b.date))[0];
+  const ws=wordState(),wm=ws.p[ME()];
+  return `${head("Nous Deux")}
+  <section class="card pop">
+    <div class="spread"><div><h2>Salut ${N(ME())}</h2><p class="muted small" style="margin-top:4px">${fr(TODAY)}</p></div><div class="duo">${pf(0,58)}<div class="r">${pf(1,58)}</div></div></div>
+    <button class="thumb" data-act="thumb">${ic("heart","#fff")} Je pense à toi</button>
+    <p class="small muted" style="text-align:center">${got?`${N(OT())} a pensé à toi ${got} fois aujourd'hui`:`${N(OT())} ne t'a pas encore envoyé de pensée aujourd'hui`}</p>
+  </section>
+  ${D.partnerMissing?`<section class="card" style="border:3px solid var(--acc)"><h3>Il manque ta moitié</h3><p class="small muted">Envoie-lui votre code <b>${esc(D.code)}</b> pour qu'elle vous rejoigne sur son téléphone.</p><button class="btn sm" data-act="invShare">Envoyer l'invitation</button></section>`:""}
+  ${hv.length?`<section class="card" style="border:3px solid var(--acc)"><h3>Semaine chargée pour ${hv.map(N).join(" et ")}</h3><p class="muted small">${hv.includes(ME())?`${N(OT())} voit tes besoins et peut prendre le relais.`:`Petit geste du jour : ${GESTES[new Date().getDate()%GESTES.length].toLowerCase()}.`}</p><button class="btn sm ghost" data-act="go" data-v="checkin">Voir le check-in</button></section>`:""}
+  ${s?`<section class="slot pop"><p class="when">Prochain créneau libre à deux · ${fr(s.date,{weekday:"long",day:"numeric"})} de ${fromMin(s.s)} à ${fromMin(s.e)}</p><p class="what">${idea?esc(idea.t):"Rien dans votre banque d'idées pour ce créneau"}</p>${idea?`<p class="meta">${Math.round(idea.dur/60*10)/10} h · ${["gratuit","petit budget","on se fait plaisir"][idea.b]} · ${idea.io==="in"?"à l'intérieur":"dehors"}</p>`:""}<div class="row">${idea?`<button class="btn grow" data-act="plan" data-date="${s.date}" data-s="${s.s}" data-idea="${idea.id}">On le fait</button>`:""}<button class="btn ghost" data-act="go" data-v="agenda">Autres créneaux</button></div></section>`:`<section class="card"><h3>Aucun créneau libre à deux cette semaine</h3><p class="muted small">Regardez l'agenda pour libérer un moment.</p></section>`}
+  ${next?`<section class="card"><div class="spread"><div><p class="muted small">Prévu</p><h3>${esc(next.t)}</h3><p class="small">${fr(next.date,{weekday:"long",day:"numeric",month:"long"})} · ${next.s.replace(":","h")}</p></div><button class="btn sm ghost" data-act="momentDone" data-id="${next.id}">C'est fait</button></div></section>`:""}
+  <div class="grid2">
+    <button class="card tile" style="grid-template-columns:1fr" data-act="go" data-v="checkin"><div><b>Check-in</b><span>${mine?(c[OT()]?"Vos réponses sont prêtes":"En attente de "+N(OT())):"2 minutes pour ta semaine"}</span></div></button>
+    <button class="card tile" style="grid-template-columns:1fr" data-act="go" data-v="word"><div><b>Mot du jour</b><span>${wm.done?(wm.won?`Trouvé en ${wm.g.length}`:"Raté"):wm.g.length?`En cours · ${wm.g.length}/6`:"Pas encore joué"}${ws.p[OT()].done?` · ${N(OT())} : ${ws.p[OT()].won?ws.p[OT()].g.length:"×"}`:""}</span></div></button>
+  </div>
+  ${D.hotLog.some(c=>!c.a[ME()]&&c.a[OT()])?`<section class="card"><div class="lock"><div class="ico">${ic("heart")}</div><div class="grow"><h3>${N(OT())} t'attend</h3><p class="muted small">Une carte « rien que vous deux » à laquelle répondre</p></div><button class="btn sm" data-act="go" data-v="hotGate">Voir</button></div></section>`:""}
+  ${caps.length?`<section class="card"><div class="lock"><div class="ico">${ic("lock")}</div><div class="grow"><h3>${caps.length} capsule${caps.length>1?"s":""} pour toi</h3><p class="muted small">${caps[0].mode==="quand"?"À ouvrir : "+esc(caps[0].cond).toLowerCase():"Elle peut s'ouvrir aujourd'hui"}</p></div><button class="btn sm" data-act="go" data-v="capsules">Voir</button></div></section>`:""}
+  ${dd?`<section class="card"><div class="spread"><div><p class="muted small">Compte à rebours</p><h3>${esc(dd.t)}</h3></div><div style="text-align:right"><div style="font-size:40px;font-weight:800;line-height:1">${daysBetween(TODAY,dd.date)}</div><span class="small muted">jours</span></div></div></section>`:""}
+  ${D.sample&&!CLOUD?`<p class="small onbg" style="text-align:center;opacity:.85">Données d'exemple pour tester. Tu peux tout remettre à zéro dans Plus › Réglages.</p>`:""}`;
+}
+
+function vAgenda(){
+  const sl=freeSlots(7),now=new Date(),H0=8,H1=24,hh=22,top=m=>((m/60-H0)*hh);
+  const days=[...Array(7)].map((_,k)=>iso(addDays(now,k)));
+  const cols=days.map(date=>{
+    const bl=[0,1].flatMap(p=>D.busy.filter(b=>b.p===p&&busyOn(b,date)).map(b=>`<button class="blk" data-act="busyInfo" data-id="${b.id}" data-date="${date}" style="top:${top(Math.max(toMin(b.s),H0*60))}px;height:${(toMin(b.e)-Math.max(toMin(b.s),H0*60))/60*hh}px;background:${COL[p]};${p?"left:50%":"right:50%"}" aria-label="${N(p)} : ${esc(b.l)}"></button>`)).join("");
+    const fr_=sl.filter(s=>s.date===date).map(s=>`<button class="blk free" data-act="slot" data-date="${date}" data-s="${s.s}" data-e="${s.e}" style="top:${top(s.s)}px;height:${(s.e-s.s)/60*hh}px" aria-label="Libre à deux de ${fromMin(s.s)} à ${fromMin(s.e)}"></button>`).join("");
+    const mo=D.moments.filter(m=>m.date===date).map(m=>`<button class="blk mom" data-act="momInfo" data-id="${m.id}" style="top:${top(toMin(m.s))}px;height:${(toMin(m.e)-toMin(m.s))/60*hh}px" aria-label="Prévu : ${esc(m.t)}"></button>`).join("");
+    return `<div class="col" style="height:${(H1-H0)*hh}px">${fr_}${bl}${mo}</div>`}).join("");
+  const hrs=[...Array(H1-H0)].map((_,i)=>`<div class="hr">${i%2?"":H0+i+"h"}</div>`).join("");
+  const slotsHtml=sl.slice(0,8).map(s=>{const id=propose(s);return `<li><div class="t"><b>${fr(s.date,{weekday:"short",day:"numeric"})} · ${fromMin(s.s)}–${fromMin(s.e)}</b><br><span class="small muted">${id?"Idée : "+esc(id.t):"Aucune idée de la banque ne rentre"}</span></div><button class="btn sm" data-act="slot" data-date="${s.date}" data-s="${s.s}" data-e="${s.e}">Choisir</button></li>`}).join("");
+  const up=D.moments.filter(m=>!m.done&&m.date>=TODAY).sort((a,b)=>(a.date+a.s).localeCompare(b.date+b.s));
+  const p=S.agendaP,mine=D.busy.filter(b=>b.p===p&&(!b.date||b.date>=TODAY)).sort((a,b)=>(a.date?1:0)-(b.date?1:0)||(a.date||"").localeCompare(b.date||"")||a.day-b.day||a.s.localeCompare(b.s));
+  return `${head("Agenda")}
+  <section class="card pop">
+    <div class="spread"><h3>Les 7 prochains jours</h3></div>
+    <div class="legend"><span><i class="dot" style="background:${COL[0]}"></i> ${N(0)}</span><span><i class="dot" style="background:${COL[1]}"></i> ${N(1)}</span><span><i class="dot" style="background:var(--ok)"></i> Libres à deux</span><span><i class="dot" style="background:var(--no)"></i> Prévu</span></div>
+    <div class="week"><div></div>${days.map((d,i)=>`<div class="h ${i===0?"today":""}">${DAYS[dIdx(parse(d))]}<br>${parse(d).getDate()}</div>`).join("")}<div>${hrs}</div>${cols}</div>
+    <p class="small muted">Appuie sur une zone verte pour prévoir quelque chose, sur un bloc de couleur pour le voir ou le supprimer.</p>
+  </section>
+  <section class="card"><div class="spread"><h3>Prévu</h3><button class="btn sm" data-act="momNew">+ Prévoir</button></div>
+    <ul class="items">${up.map(m=>`<li><span class="dot" style="background:var(--no)"></span><div class="t"><b>${esc(m.t)}</b><br><span class="small muted">${fr(m.date,{weekday:"long",day:"numeric",month:"long"})} · ${m.s.replace(":","h")}–${m.e.replace(":","h")}</span></div><button class="btn sm ghost" data-act="momInfo" data-id="${m.id}">Ouvrir</button></li>`).join("")||"<li class='muted'>Rien de prévu. Choisis un créneau libre ci-dessous.</li>"}</ul></section>
+  <section class="card"><h3>Créneaux libres à deux</h3>
+    <div class="seg" role="group" aria-label="Budget">${[["Gratuit",0],["≤ petit",1],["Tout",3]].map(([l,v])=>`<button class="${S.budget===v?"on":""}" data-act="budget" data-v="${v}">${l}</button>`).join("")}</div>
+    <div class="seg" role="group" aria-label="Lieu">${[["Partout","all"],["Dedans","in"],["Dehors","out"]].map(([l,v])=>`<button class="${S.io===v?"on":""}" data-act="io" data-v="${v}">${l}</button>`).join("")}</div>
+    <ul class="items">${slotsHtml||"<li>Aucun créneau d'au moins 1 h 30 cette semaine.</li>"}</ul></section>
+  <section class="card"><div class="spread"><h3>Emplois du temps</h3><button class="btn sm" data-act="addBusy">+ Ajouter</button></div>
+    <div class="seg">${[0,1].map(i=>`<button class="${p===i?"on":""}" data-act="agendaP" data-v="${i}">${N(i)}</button>`).join("")}</div>
+    <ul class="items">${mine.map(b=>`<li><span class="dot" style="background:${COL[p]}"></span><div class="t"><b>${b.date?fr(b.date,{weekday:"short",day:"numeric",month:"short"}):"Chaque "+["lundi","mardi","mercredi","jeudi","vendredi","samedi","dimanche"][b.day]}</b> ${b.s.replace(":","h")}–${b.e.replace(":","h")} · ${esc(b.l)}</div><button class="x" data-act="delBusy" data-id="${b.id}" aria-label="Supprimer">×</button></li>`).join("")||"<li class='muted'>Aucun horaire</li>"}</ul>
+    <p class="small muted">Ce qui revient chaque semaine (cours, stage, boulot, sport) ou un truc ponctuel (une garde, un exam, une soirée).</p></section>`;
+}
+
+function vCheckin(){
+  const c=ck(),m=c[ME()],o=c[OT()];
+  if(!m){
+    const st=S.ci||(S.ci={energy:3,busy:false,need:[]});
+    return `${head("Check-in",S.tab)}
+    <section class="card pop"><p class="muted">Semaine ${wk().split("-S")[1]} · tes réponses restent cachées tant que ${N(OT())} n'a pas répondu.</p>
+      <label>Ton niveau d'énergie</label><div class="seg">${[1,2,3,4,5].map(v=>`<button class="${st.energy===v?"on":""}" data-act="ciE" data-v="${v}">${v}</button>`).join("")}</div>
+      <label>Ta semaine</label><div class="seg"><button class="${!st.busy?"on":""}" data-act="ciB" data-v="0">Normale</button><button class="${st.busy?"on":""}" data-act="ciB" data-v="1">Chargée</button></div>
+      <label>Ce dont tu as besoin</label><div class="seg">${BESOINS.map((b,i)=>`<button class="${st.need.includes(i)?"on":""}" data-act="ciN" data-v="${i}">${b}</button>`).join("")}</div>
+      <button class="btn full" data-act="ciSave">Envoyer</button></section>`;
+  }
+  if(!o)return `${head("Check-in",S.tab)}<section class="card pass pop">${pf(OT(),96)}<h2>En attente de ${N(OT())}</h2><p class="muted">Vous verrez vos réponses dès que ${N(OT())} aura répondu.</p><button class="btn ghost" data-act="switch">Passer sur le profil de ${N(OT())}</button></section>`;
+  const card=p=>{const x=c[p];return `<div class="ans" style="text-align:left">${pf(p,40)}<p style="margin-top:6px"><b>${N(p)}</b></p><p class="small">Énergie ${x.energy}/5 · ${x.busy?"semaine chargée":"semaine normale"}</p><p class="small muted">${x.need.length?x.need.map(i=>BESOINS[i]).join(", "):"Rien de spécial"}</p></div>`};
+  const hv=heavy(),todo=p=>D.tasks.filter(t=>t.p===p&&!t.done);
+  return `${head("Check-in",S.tab)}<section class="card pop"><h3>Votre semaine</h3><div class="grid2">${card(0)}${card(1)}</div></section>
+  ${hv.length?hv.map(p=>`<section class="card"><h3>Mode semaine chargée pour ${N(p)}</h3><p class="muted small">Idées de petits gestes pour ${N(1-p)} :</p><ul class="items">${shuffle(GESTES).slice(0,3).map(g=>`<li><span class="t">${g}</span></li>`).join("")}</ul>${todo(p).length?`<button class="btn full" data-act="takeTasks" data-p="${p}">${N(1-p)} prend ${todo(p).length>1?"ses "+todo(p).length+" tâches":"sa tâche"} en cours</button>`:""}</section>`).join(""):`<section class="card"><h3>Semaine sereine</h3><p class="muted">Bon moment pour caler une vraie sortie. Regardez les créneaux libres.</p><button class="btn sm" data-act="tab" data-v="agenda">Voir l'agenda</button></section>`}
+  <button class="link onbg" data-act="ciReset">Refaire mon check-in</button>`;
+}
+
+function vGames(){
+  const ws=wordState();
+  return `${head("Jeux")}
+  <section class="slot pop"><p class="when">Jeu du jour</p><p class="what">Le mot du jour</p><p class="meta">Le même mot pour vous deux. Celui qui le trouve en moins d'essais gagne.</p><div class="row"><button class="btn grow" data-act="go" data-v="word">${ws.p[ME()].done?"Voir le résultat":"Jouer"}</button></div></section>
+  <h2 class="onbg" style="margin-top:6px">À deux</h2>
+  ${tile("dice","#ffd23f","Qui de nous deux ?",`8 questions parmi ${QUI.length}, en 5 thèmes`,"quiPick")}
+  ${tile("heart","#cfdcff","Tu me connais vraiment ?",`L'un répond pour lui, l'autre devine · ${CONNAIS.length} questions`,"start","data-k=connais")}
+  ${tile("chat","#ffb3c7","Trend : "+esc(TRENDS[0].t),"La trend de la semaine, en version jouable","go","data-v=trend")}
+  ${tile("pen","#b8f0d8","Dessine, je devine","Un mot, 1 dessin, une seule chance","drawStart")}
+  ${tile("flag","#ffcf9e","Paris & bons","Pariez des gages, offrez-vous des bons","go","data-v=bets")}
+  <h2 class="onbg" style="margin-top:6px">Rien que vous deux</h2>
+  ${tile("heart","#ff3d6e","Soirée hot","Hot ou Hot++, questions et défis","go","data-v=hotGate")}
+  ${tile("lock","#ffb3c7","Nos envies","Seuls vos points communs s'affichent","go","data-v=envies")}
+  <h2 class="onbg" style="margin-top:6px">Entre couples</h2>
+  ${tile("cup","#ff9f6e","Soirée entre couples","2 à 4 couples, un téléphone au milieu","go","data-v=party")}
+  ${tile("star","#c69cff","La ligue des couples","Classement entre couples potes et défis","go","data-v=league")}`;
+}
+
+function vWord(){
+  const ws=wordState(),w=wordOfDay(),me=ws.p[ME()],ot=ws.p[OT()];
+  const rows=[...Array(6)].map((_,i)=>{const g=me.g[i];if(!g)return [...Array(5)].map(()=>"<span></span>").join("");const r=score(g,w);return g.split("").map((ch,j)=>`<span class="${r[j]}">${ch}</span>`).join("")}).join("");
+  let res="";
+  if(me.done){res=`<p class="verdict ${me.won?"ok":"no"}">${me.won?`Trouvé en ${me.g.length} essai${me.g.length>1?"s":""} !`:`C'était ${w}`}</p>`;
+    if(ot.done){const a=me.won?me.g.length:9,b=ot.won?ot.g.length:9;res+=`<p style="text-align:center"><b>${a<b?"Tu gagnes le duel du jour":a>b?N(OT())+" gagne le duel du jour":"Égalité"}</b> · ${N(OT())} : ${ot.won?ot.g.length+" essais":"raté"}</p>`}
+    else res+=`<p class="muted" style="text-align:center">${N(OT())} n'a pas encore joué.</p>`}
+  return `${head("Mot du jour",S.tab)}<section class="card pop">
+  <p class="muted small" style="text-align:center">Un mot de 5 lettres en 6 essais. Vert : bonne place. Jaune : dans le mot mais ailleurs.</p>
+  <div class="wgrid">${rows}</div>
+  ${me.done?res:`<div class="row"><input id="wIn" maxlength="5" autocomplete="off" autocapitalize="characters" placeholder="5 lettres" style="text-transform:uppercase" class="grow"><button class="btn" data-act="wordTry">OK</button></div>`}</section>`;
+}
+
+/* moteur des jeux « passe le téléphone » */
+function pick(key,pool,n,id=x=>x){D.seen=D.seen||{};const seen=new Set(D.seen[key]||[]);const un=shuffle(pool.filter(x=>!seen.has(id(x))));let r=un.slice(0,n);if(r.length<n){const ids=new Set(pool.map(id)),keep=new Set(r.map(id));D.seen[key]=(D.seen[key]||[]).filter(x=>!ids.has(x));r=r.concat(shuffle(pool.filter(x=>!keep.has(id(x)))).slice(0,n-r.length))}D.seen[key]=[...(D.seen[key]||[]),...r.map(id)];save();return r}
+function startGame(kind,couples){
+  couples=couples||[[0,1].map(p=>D.names[p])];
+  let qs;
+  if(kind==="qui")qs=pick("qui",S.quiTheme?QUIT[S.quiTheme]:QUI,8).map(q=>({q,opts:null}));
+  else if(kind==="trend")qs=pick("trend",TREND,6,t=>t[0]).map(([q,o])=>({q,opts:o}));
+  else if(kind==="connais")qs=pick("connais",CONNAIS,6,t=>t[0]).map(([q,o],i)=>({q,opts:o,subj:i%2}));
+  else{const a=pick("qui",QUI,4),t=pick("trend",TREND,2,x=>x[0]);qs=[a[0],a[1],t[0],a[2],a[3],t[1]].map(x=>Array.isArray(x)?{q:x[0],opts:x[1]}:{q:x,opts:null})}
+  const rounds=[];qs.forEach((x,qi)=>couples.forEach((c,ci)=>rounds.push({...x,qi,ci})));
+  S.G={kind,couples,rounds,nq:qs.length,ri:0,phase:"a",ans:[],scores:couples.map(()=>0),log:[]};
+  S.view="game";render();
+}
+function gOrder(r){return r.subj!=null?[r.subj,1-r.subj]:[0,1]}
+function gOpts(G,r){return r.opts||G.couples[r.ci]}
+function vGame(){
+  const G=S.G,r=G.rounds[G.ri],c=G.couples[r.ci],ord=gOrder(r),qtext=r.subj!=null?r.q.replace("{X}",c[r.subj])+" ?":r.q;
+  const title=G.kind==="party"?`${esc(c[0])} & ${esc(c[1])}`:{qui:"Qui de nous deux ?",trend:"Trend de la semaine",connais:"Tu me connais ?"}[G.kind];
+  const prog=[...Array(G.nq)].map((_,i)=>`<span class="${i<=r.qi?"on":""}"></span>`).join("");
+  const h=`<div class="top"><button class="back" data-act="quitGame">← Quitter</button><h1 style="flex:1;font-size:24px">${title}</h1></div><div class="prog">${prog}</div>`;
+  const col=i=>G.kind==="party"?["#ffd23f","#5b8cff","#ff9f6e","#7ad3b6","#c69cff","#ffb3c7","#9ad06b","#ffcf6e"][(r.ci*2+i)%8]:COL[i];
+  if(G.phase==="pass"){const n=ord[1];return `${h}<section class="card pass pop">${face(col(n),n,100)}<h2>Passe le téléphone à ${esc(c[n])}</h2><p class="muted">Pas de triche : ${esc(c[ord[0]])} a déjà répondu.</p><button class="btn" data-act="gNext">C'est moi, ${esc(c[n])}</button></section>`}
+  if(G.phase==="r"){const ok=G.ans[0]===G.ans[1];
+    const lab=r.subj!=null?[`${esc(c[ord[0]])} a répondu`,`${esc(c[ord[1]])} a deviné`]:[`${esc(c[0])} a dit`,`${esc(c[1])} a dit`];
+    return `${h}<section class="card pop"><p class="q" style="margin-top:0">${esc(qtext)}</p><p class="verdict ${ok?"ok":"no"}">${ok?(r.subj!=null?"Bien vu !":"Synchro !"):(r.subj!=null?"Raté !":"Pas d'accord")}</p><div class="grid2"><div class="ans"><small>${lab[0]}</small><strong>${esc(G.ans[0])}</strong></div><div class="ans"><small>${lab[1]}</small><strong>${esc(G.ans[1])}</strong></div></div>${ok?"":`<p class="small muted" style="text-align:center">À vous d'en débattre avant de continuer.</p>`}<button class="btn full" data-act="gGo">${G.ri===G.rounds.length-1?"Voir le résultat":"Suivant"}</button></section>`}
+  const who=G.phase==="a"?ord[0]:ord[1],o=gOpts(G,r),isQui=!r.opts;
+  const prompt=r.subj!=null?(G.phase==="a"?`${esc(c[who])}, réponds pour toi`:`${esc(c[who])}, devine la réponse de ${esc(c[r.subj])}`):`${esc(c[who])}, réponds en secret`;
+  return `${h}<section class="card pop"><div class="row">${face(col(who),who,36)}<b>${prompt}</b></div><p class="q">${esc(qtext)}</p><div class="opts ${isQui||o.length===4?"two":""}">${o.map((x,i)=>`<button class="opt" data-act="gAns" data-i="${i}">${isQui?face(col(i),i,52):""}${esc(x)}</button>`).join("")}</div></section>`;
+}
+function vGameEnd(){
+  const G=S.G;
+  if(G.kind!=="party"){
+    const pct=Math.round(G.scores[0]/G.nq*100),dis=G.log.filter(l=>!l.ok);
+    const v=pct>=85?"Âmes sœurs, c'est presque louche.":pct>=65?"Très bonne équipe, quelques débats à prévoir.":pct>=40?"Vous vous complétez… à votre façon.":"Opposés qui s'attirent, clairement.";
+    return `${head("Résultat","games")}<section class="card pop" style="text-align:center"><div class="duo">${pf(0,80)}<div class="r">${pf(1,80)}</div></div><p class="muted">${N(0)} & ${N(1)} · ${{qui:"Qui de nous deux ?",trend:"Trend de la semaine",connais:"Tu me connais ?"}[G.kind]}</p><div class="big">${pct} %</div><p style="font-weight:700;font-size:19px">${G.kind==="connais"?"de bonnes devinettes":"d'accord"}</p><p>${v}</p></section>
+    ${dis.length?`<section class="card"><h3>Les sujets qui fâchent</h3><ul class="items">${dis.map(l=>`<li><span class="t">${esc(l.q)}</span></li>`).join("")}</ul></section>`:""}
+    <div class="grid2"><button class="btn ghost" data-act="challenge" data-k="${G.kind}" data-p="${pct}">Défier des potes</button><button class="btn" data-act="start" data-k="${G.kind}">Rejouer</button></div>
+    <p class="small onbg" style="text-align:center">Fais une capture de la carte pour ta story.</p>`;
+  }
+  const rank=G.couples.map((c,i)=>({c,s:G.scores[i]})).sort((a,b)=>b.s-a.s);
+  return `${head("Classement","games")}<section class="card pop" style="text-align:center">${ic("cup")}<h2>${esc(rank[0].c[0])} & ${esc(rank[0].c[1])} gagnent !</h2><p class="muted">${rank[0].s} réponses synchro sur ${G.nq} · les points sont ajoutés à la ligue</p></section>
+  <section class="card"><ul class="items">${rank.map((r,i)=>`<li><b>${i+1}</b><span class="t">${esc(r.c[0])} & ${esc(r.c[1])}</span><b>${r.s} / ${G.nq}</b></li>`).join("")}</ul></section>
+  <div class="grid2"><button class="btn ghost" data-act="go" data-v="league">Voir la ligue</button><button class="btn" data-act="partyGo">Revanche</button></div>`;
+}
+
+function vParty(){
+  S.pc=S.pc||[[D.names[0],D.names[1]],["Léa","Tom"],["Sarah","Malik"]];
+  return `${head("Soirée entre couples","games")}<section class="card pop"><p class="muted">Chaque couple répond à la même question, chacun en secret. Un point par réponse identique. 6 questions, le couple le plus synchro gagne.</p>
+  ${S.pc.map((c,i)=>`<div class="row" style="align-items:end"><div class="grow"><label for="pa${i}">Couple ${i+1}</label><input id="pa${i}" data-pc="${i}" data-pp="0" value="${esc(c[0])}" maxlength="12"></div><div class="grow"><input id="pb${i}" data-pc="${i}" data-pp="1" value="${esc(c[1])}" maxlength="12" aria-label="Couple ${i+1}, partenaire 2"></div><button class="x" data-act="pcDel" data-i="${i}" ${S.pc.length<=2?"disabled":""} aria-label="Retirer">×</button></div>`).join("")}
+  ${S.pc.length<4?`<button class="btn ghost full" data-act="pcAdd">+ Ajouter un couple</button>`:""}</section>
+  <button class="btn full" data-act="partyGo">Lancer la partie</button>`;
+}
+function vLeague(){
+  const us=`${D.names[0]} & ${D.names[1]}`,L=D.league.slice().sort((a,b)=>b.pts-a.pts);
+  return `${head("La ligue",S.tab)}<section class="card pop"><h3>Classement du mois</h3><ul class="items">${L.map((x,i)=>`<li><b style="width:22px">${i+1}</b><span class="t">${esc(x.n)}${x.n===us?" <span class='chip a'>vous</span>":""}</span><b>${x.pts} pts</b><button class="x" data-act="lgPlus" data-id="${x.id}" aria-label="Ajouter un point">+</button></li>`).join("")}</ul>
+  <p class="small muted">Les soirées entre couples ajoutent les points toutes seules. Le + sert pour les défis gagnés ailleurs.</p></section>
+  <section class="card"><h3>Défi de la semaine</h3><p>Le couple qui fait le meilleur score à « Tu me connais vraiment ? » d'ici dimanche prend 3 points.</p><div class="row"><button class="btn grow" data-act="start" data-k="connais">Relever le défi</button><button class="btn ghost" data-act="challenge" data-k="connais" data-p="${avg(D.scores.connais)??0}">Envoyer</button></div></section>
+  <section class="card"><h3>Ajouter un couple d'amis</h3><div class="row"><input id="lgN" placeholder="Prénom & prénom" class="grow"><button class="btn" data-act="lgAdd">Ajouter</button></div></section>`;
+}
+
+function vBets(){
+  const open=D.bets.filter(b=>b.open),mine=D.bons.filter(b=>b.to===ME()&&!b.used),given=D.bons.filter(b=>b.from===ME());
+  return `${head("Paris & bons",S.tab)}
+  <section class="card pop"><div class="spread"><h3>Paris en cours</h3><button class="btn sm" data-act="betNew">+ Parier</button></div>
+  <ul class="items">${open.map(b=>`<li><div class="t"><b>${esc(b.t)}</b><br><span class="small muted">Pari de ${N(b.by)} · gage : ${esc(b.gage)}</span><div class="row" style="margin-top:8px">${[0,1].map(p=>`<button class="btn sm ghost" data-act="betWin" data-id="${b.id}" data-p="${p}">${N(p)} gagne</button>`).join("")}</div></div></li>`).join("")||"<li class='muted'>Aucun pari. Lancez-vous.</li>"}</ul></section>
+  <section class="card"><div class="spread"><h3>Mes bons à utiliser</h3><button class="btn sm" data-act="bonNew">+ Offrir un bon</button></div>
+  <ul class="items">${mine.map(b=>`<li><span class="chip ${b.from?"b":"a"}">de ${N(b.from)}</span><span class="t">${esc(b.t)}</span><button class="btn sm" data-act="bonUse" data-id="${b.id}">Utiliser</button></li>`).join("")||"<li class='muted'>Aucun bon pour l'instant.</li>"}</ul></section>
+  ${given.length?`<section class="card"><h3>Bons offerts à ${N(OT())}</h3><ul class="items">${given.map(b=>`<li class="${b.used?"done":""}"><span class="t">${esc(b.t)}</span><span class="small muted">${b.used?"utilisé":"pas encore utilisé"}</span></li>`).join("")}</ul></section>`:""}`;
+}
+
+function vDraw(){
+  const d=S.draw;
+  if(d.phase==="draw")return `${head("Dessine, je devine","games")}<section class="card pop"><p class="muted small">${N(d.by)}, dessine sans écrire de lettres :</p><h2>${esc(d.word)}</h2><canvas class="draw" id="cv" width="600" height="600" aria-label="Zone de dessin"></canvas><div class="row"><button class="btn ghost" data-act="drawClear">Effacer</button><button class="btn grow" data-act="drawDone">J'ai fini</button></div></section>`;
+  if(d.phase==="pass")return `${head("Dessine, je devine","games")}<section class="card pass pop">${pf(1-d.by,100)}<h2>Passe le téléphone à ${N(1-d.by)}</h2><button class="btn" data-act="drawGuess">C'est moi</button></section>`;
+  if(d.phase==="guess")return `${head("Dessine, je devine","games")}<section class="card pop"><p class="muted small">${N(1-d.by)}, qu'a dessiné ${N(d.by)} ? Une seule chance.</p><img class="photo" style="aspect-ratio:1;background:#fff" src="${d.img}" alt="Dessin de ${N(d.by)}"><div class="row"><input id="gIn" class="grow" placeholder="Ta réponse"><button class="btn" data-act="drawCheck">Valider</button></div></section>`;
+  return `${head("Dessine, je devine","games")}<section class="card pop" style="text-align:center"><img class="photo" style="aspect-ratio:1;background:#fff" src="${d.img}" alt="Dessin"><p class="verdict ${d.ok?"ok":"no"}">${d.ok?"Trouvé !":"Raté"}</p><p>C'était <b>${esc(d.word)}</b>, ${N(1-d.by)} a répondu « ${esc(d.guess)} ».</p><button class="btn full" data-act="drawStart" data-swap="1">À ${N(1-d.by)} de dessiner</button></section>`;
+}
+
+function vMem(){
+  const L=D.souvenirs.slice().sort((a,b)=>b.date.localeCompare(a.date));
+  const side=(s,p)=>{const e=s.e[p],both=s.e[0]&&s.e[1];
+    if(!e)return `<div class="side"><div class="wait">${p===ME()?`<button class="btn sm" data-act="memAdd" data-id="${s.id}">Ajouter ma version</button>`:`En attente de ${N(p)}`}</div></div>`;
+    if(!both&&p!==ME())return `<div class="side"><div class="wait">${N(p)} a répondu. Caché jusqu'à ta version.</div></div>`;
+    return `<div class="side">${e.photo?`<img class="photo" src="${e.photo}" alt="">`:`<div class="ph" style="background:${COL[p]}">${N(p)[0]||""}</div>`}<p>${esc(e.text)}</p></div>`};
+  return `${head("Souvenirs")}
+  <div class="grid2"><button class="btn" data-act="memNew">+ Nouveau souvenir</button><button class="btn ghost" data-act="go" data-v="wrapped">Notre année</button></div>
+  ${L.map(s=>`<section class="card pop"><div class="spread"><div><h3>${esc(s.t)}</h3><p class="small muted">${fr(s.date,{day:"numeric",month:"long",year:"numeric"})}${s.place?" · "+esc(s.place):""}</p></div><button class="x" data-act="memDel" data-id="${s.id}" aria-label="Supprimer">×</button></div><div class="mem">${side(s,0)}${side(s,1)}</div></section>`).join("")||`<section class="card"><p>Aucun souvenir pour l'instant. Après chaque sortie, chacun ajoute une photo et une phrase, sans voir celle de l'autre.</p></section>`}`;
+}
+
+function vWrapped(){
+  const y=new Date().getFullYear(),sv=D.souvenirs.filter(s=>s.date.startsWith(y)),pl=places();
+  const top=Object.entries(pl).sort((a,b)=>b[1].length-a[1].length)[0];
+  const best=sv.find(s=>s.e[0]&&s.e[1]);
+  const st=[
+    ["#ffd23f",`Votre ${y}`,`${sv.length}`,"souvenirs partagés"],
+    ["#5b8cff",`Moments à deux`,`${D.moments.filter(m=>m.done).length}`,"sorties faites grâce à vos créneaux libres"],
+    ["#ffb3c7","Votre ville",top?esc(top[0]):"–",top?`${top[1].length} souvenirs là-bas`:"Ajoutez des lieux à vos souvenirs"],
+    ["#b8f0d8","Synchro",`${avg([...D.scores.qui,...D.scores.trend])??"–"} %`,"d'accord en moyenne à vos jeux"],
+    ["#ff9f6e","Je pense à toi",`${D.thumbs.length}`,"pensées envoyées"],
+    ["#c69cff","Plus beau souvenir",best?esc(best.t):"–",best?esc(best.e[0].text):""]];
+  return `${head("Notre année","mem")}<p class="onbg small">Glisse pour voir les cartes, et fais une capture pour la story.</p>
+  <div class="stories" tabindex="0">${st.map(([c,t,n,s])=>`<div class="story pop" style="background:${c}"><h3>${t}</h3><div class="n" style="${n.length>6?"font-size:36px":""}">${n}</div><p>${s}</p><div class="row">${face("#fff",0,36)}${face("#fff",1,36)}<b>Nous Deux</b></div></div>`).join("")}</div>`;
+}
+
+function vMore(){
+  return `${head("Plus")}
+  ${tile("task","#ffd23f","Tâches & charge mentale","Qui fait quoi, et l'équilibre du mois","go","data-v=tasks")}
+  ${tile("list","#cfdcff","Listes partagées","Courses, films, restos, idées cadeaux","go","data-v=lists")}
+  ${tile("idea","#b8f0d8","Banque d'idées & roue","Vos idées de sorties, qui choisit ce soir","go","data-v=ideas")}
+  ${tile("chat","#ffb3c7","Check-in de la semaine","Énergie, besoins, semaine chargée","go","data-v=checkin")}
+  ${tile("lock","#c69cff","Capsules","Des messages à ouvrir plus tard","go","data-v=capsules")}
+  ${tile("cal","#ff9f6e","Dates importantes","Anniversaires, voyages, comptes à rebours","go","data-v=dates")}
+  ${tile("pin","#ffcf6e","Nos lieux","Tous les endroits de vos souvenirs","go","data-v=places")}
+  ${tile("gear","#e8dcdc","Réglages","Prénoms, code de couple, données","go","data-v=settings")}`;
+}
+
+function vTasks(){
+  const L=load(),tot=L[0]+L[1],pa=tot?Math.round(L[0]/tot*100):50;
+  const f=S.taskFilter,list=D.tasks.filter(t=>f==="open"?!t.done:t.done);
+  const W=["","léger","moyen","charge mentale"];
+  return `${head("Tâches","more")}
+  <section class="card pop"><h3>Équilibre du mois</h3><div class="bar"><span style="width:${pa}%;background:${COL[0]}"></span><span style="width:${100-pa}%;background:${COL[1]}"></span></div>
+  <div class="spread small"><span>${N(0)} · ${L[0]} pts</span><span>${N(1)} · ${L[1]} pts</span></div>
+  <p class="small muted">${Math.abs(pa-50)<=10?"C'est équilibré, bravo à vous deux.":`${N(pa>50?0:1)} porte un peu plus ce mois-ci. Pas de reproche : juste de quoi rééquilibrer.`} Les tâches « charge mentale » (penser, organiser, anticiper) comptent triple.</p></section>
+  <section class="card"><div class="spread"><div class="seg" style="flex:1"><button class="${f==="open"?"on":""}" data-act="tf" data-v="open">À faire</button><button class="${f==="done"?"on":""}" data-act="tf" data-v="done">Faites</button></div><button class="btn sm" data-act="taskNew">+ Tâche</button></div>
+  <ul class="items">${list.map(t=>`<li class="${t.done?"done":""}"><button class="check ${t.done?"on":""}" data-act="taskTog" data-id="${t.id}" aria-label="Cocher">${t.done?"✓":""}</button><div class="t">${esc(t.t)}<br><span class="chip ${t.p?"b":"a"}">${N(t.p)}</span> <span class="small muted">${W[t.w]}</span></div><button class="x" data-act="taskSwap" data-id="${t.id}" aria-label="Donner à l'autre" title="Donner à l'autre">⇄</button><button class="x" data-act="taskDel" data-id="${t.id}" aria-label="Supprimer">×</button></li>`).join("")||"<li class='muted'>Rien ici.</li>"}</ul></section>`;
+}
+
+function vLists(){
+  const k=S.listTab,tabs=[["courses","Courses"],["films","Films"],["restos","Restos"],["cadeaux","Cadeaux"]];
+  let L=D.lists[k];if(k==="cadeaux")L=L.filter(x=>x.by===ME());
+  return `${head("Listes","more")}<div class="seg">${tabs.map(([v,l])=>`<button class="${k===v?"on":""}" data-act="lt" data-v="${v}" style="background:${k===v?"":"var(--card)"}">${l}</button>`).join("")}</div>
+  <section class="card pop">${k==="cadeaux"?`<p class="small muted">Tes idées de cadeaux pour ${N(OT())}. Elles sont cachées sur son profil.</p>`:""}
+  <div class="row"><input id="liIn" class="grow" placeholder="Ajouter…"><button class="btn" data-act="liAdd">+</button></div>
+  <ul class="items">${L.map(x=>`<li class="${x.done?"done":""}"><button class="check ${x.done?"on":""}" data-act="liTog" data-id="${x.id}" aria-label="Cocher">${x.done?"✓":""}</button><span class="t">${esc(x.t)}</span><button class="x" data-act="liDel" data-id="${x.id}" aria-label="Supprimer">×</button></li>`).join("")||"<li class='muted'>Liste vide.</li>"}</ul></section>`;
+}
+
+function vIdeas(){
+  const ch=D.chooser.slice(-10),cnt=[0,1].map(p=>ch.filter(c=>c.p===p).length);
+  return `${head("Idées & roue","more")}
+  <section class="slot pop"><p class="when">Qui choisit ce soir ?</p><p class="what" id="wheel">${S.chosen!=null?N(S.chosen)+" choisit !":"Tourne la roue"}</p><p class="meta">Sur les 10 derniers choix : ${N(0)} ${cnt[0]} · ${N(1)} ${cnt[1]}. La roue favorise celui qui a moins choisi.</p><div class="row"><button class="btn grow" data-act="spin">Tourner</button><button class="btn ghost" data-act="pickIdea">Tirer une idée</button></div></section>
+  ${S.picked?`<section class="card pop"><p class="muted small">Idée tirée au sort</p><h2>${esc(S.picked.t)}</h2><p class="small">${Math.round(S.picked.dur/60*10)/10} h · ${["gratuit","petit budget","on se fait plaisir"][S.picked.b]}</p></section>`:""}
+  <section class="card"><div class="spread"><h3>Banque d'idées</h3><button class="btn sm" data-act="ideaNew">+ Idée</button></div>
+  <ul class="items">${D.ideas.map(i=>`<li><div class="t">${esc(i.t)}<br><span class="small muted">${Math.round(i.dur/60*10)/10} h · ${["gratuit","petit budget","on se fait plaisir"][i.b]} · ${i.io==="in"?"dedans":"dehors"}</span></div><button class="x" data-act="ideaDel" data-id="${i.id}" aria-label="Supprimer">×</button></li>`).join("")}</ul>
+  <p class="small muted">Ces idées servent aux propositions sur vos créneaux libres.</p></section>`;
+}
+
+function vCaps(){
+  const mine=D.capsules.filter(c=>c.to===ME()||c.to===2),sent=D.capsules.filter(c=>c.from===ME()&&c.to!==2);
+  const can=c=>c.mode==="quand"||c.date<=TODAY;
+  return `${head("Capsules","more")}<button class="btn full" data-act="capNew">+ Écrire une capsule à ${N(OT())}</button>
+  <section class="card pop"><h3>Pour toi</h3><ul class="items">${mine.map(c=>`<li><div class="ico" style="background:var(--tint);width:44px;height:44px">${ic(c.opened?"heart":"lock")}</div><div class="t">${c.opened?`${c.vid?`<video data-vid="${c.vid}" ${c.cloud?'data-cloud="1"':""} controls playsinline style="width:100%;border-radius:12px;background:#000"></video>`:""}${esc(c.msg)}`:`<b>${c.to===2?(c.vid?"Votre vidéo à deux":"De vous deux"):"De "+N(c.from)}</b><br><span class="small muted">${c.mode==="quand"?"À ouvrir : "+esc(c.cond).toLowerCase():can(c)?"Elle peut s'ouvrir":"S'ouvre le "+fr(c.date,{day:"numeric",month:"long"})}</span>`}</div>${!c.opened&&can(c)?`<button class="btn sm" data-act="capOpen" data-id="${c.id}">Ouvrir</button>`:""}</li>`).join("")||"<li class='muted'>Aucune capsule pour toi.</li>"}</ul></section>
+  ${sent.length?`<section class="card"><h3>Envoyées</h3><ul class="items">${sent.map(c=>`<li><span class="t">${c.mode==="quand"?esc(c.cond):"Le "+fr(c.date,{day:"numeric",month:"long"})}</span><span class="small muted">${c.opened?"ouverte":"fermée"}</span></li>`).join("")}</ul></section>`:""}
+  <p class="small onbg">Dans la version connectée, une capsule pourra aussi s'ouvrir quand vous arrivez à un lieu.</p>`;
+}
+function vDates(){
+  const L=D.dates.slice().sort((a,b)=>a.date.localeCompare(b.date));
+  return `${head("Dates","more")}<section class="card pop"><ul class="items">${L.map(d=>{const n=daysBetween(TODAY,d.date);return `<li><div class="t"><b>${esc(d.t)}</b><br><span class="small muted">${fr(d.date,{day:"numeric",month:"long",year:"numeric"})}</span></div><b style="white-space:nowrap">${n>0?"J-"+n:n===0?"Aujourd'hui":"passé"}</b><button class="x" data-act="dateDel" data-id="${d.id}" aria-label="Supprimer">×</button></li>`}).join("")||"<li class='muted'>Aucune date.</li>"}</ul>
+  <label for="dT">Nouvelle date</label><input id="dT" placeholder="Ex. nos 2 ans"><label for="dD">Jour</label><input id="dD" type="date" value="${TODAY}"><button class="btn full" style="margin-top:12px" data-act="dateAdd">Ajouter</button></section>`;
+}
+function vPlaces(){
+  const P=places();
+  return `${head("Nos lieux","more")}${Object.keys(P).length?Object.entries(P).sort((a,b)=>b[1].length-a[1].length).map(([c,L])=>`<section class="card pop"><div class="spread"><h3>${ic("pin")} ${esc(c)}</h3><span class="chip a">${L.length} souvenir${L.length>1?"s":""}</span></div><ul class="items">${L.map(s=>`<li><span class="t">${esc(s.place||s.t)}</span><span class="small muted">${fr(s.date,{day:"numeric",month:"short",year:"numeric"})}</span></li>`).join("")}</ul></section>`).join(""):`<section class="card"><p>Ajoutez une ville à vos souvenirs pour remplir votre carte.</p></section>`}
+  <p class="small onbg">Dans la version en ligne, ces lieux s'afficheront sur une vraie carte.</p>`;
+}
+function vSettings(){
+  if(CLOUD)return `${head("Réglages","more")}<section class="card pop"><h3>Votre couple</h3><div class="row" style="justify-content:center">${pf(0,64)}${pf(1,64)}</div><p style="text-align:center"><b>${N(0)}</b> & <b>${D.partnerMissing?"…":N(1)}</b></p>
+    <label for="myN">Mon prénom</label><div class="row"><input id="myN" class="grow" value="${N(ME())}" maxlength="20"><button class="btn" data-act="renameMe">OK</button></div></section>
+  <section class="card"><h3>Code de couple</h3><p style="font-size:30px;font-weight:800;letter-spacing:.04em">${esc(D.code)}</p><p class="small muted">${D.partnerMissing?"Ta moitié n'a pas encore rejoint. Envoie-lui le lien.":"Avec ce code, ton prénom et ton code secret, tu retrouves tout sur un nouveau téléphone."}</p><div class="grid2"><button class="btn ghost" data-act="invCopy">Copier le lien</button><button class="btn" data-act="invShare">Envoyer</button></div></section>
+  <section class="card"><h3>Ce téléphone</h3><p class="small muted">Tu es connecté·e en tant que ${N(ME())}. Synchro automatique toutes les 15 secondes quand l'appli est ouverte.</p><button class="btn ghost full" data-act="logout">Se déconnecter de ce téléphone</button></section>
+  <section class="card"><h3>Vos données</h3><p class="small muted">Elles sont stockées en Europe et visibles uniquement par vous deux. Les réponses secrètes (envies, check-in, cartes hot, souvenirs, capsules) restent cachées à l'autre tant que le jeu le prévoit.</p><button class="btn ghost full" data-act="wipeCloud">Tout effacer pour nous deux</button></section>`;
+  return `${head("Réglages","more")}<section class="card pop"><h3>Votre couple</h3><div class="grid2"><div><label for="n0">Partenaire 1</label><input id="n0" value="${N(0)}" maxlength="14"></div><div><label for="n1">Partenaire 2</label><input id="n1" value="${N(1)}" maxlength="14"></div></div><button class="btn full" style="margin-top:12px" data-act="saveNames">Enregistrer</button></section>
+  <section class="card"><h3>Code de couple</h3><p style="font-size:30px;font-weight:800;letter-spacing:.04em">${esc(D.code)}</p><p class="small muted">Dans la version connectée, ton ou ta partenaire entrera ce code sur son téléphone pour vous relier, sans inscription.</p></section>
+  <section class="card"><h3>Tes données</h3><p class="small muted">Tout est gardé sur ce téléphone, rien n'est envoyé ailleurs.</p><div class="grid2"><button class="btn ghost" data-act="wipe" data-k="empty">Tout effacer</button><button class="btn ghost" data-act="wipe" data-k="sample">Remettre l'exemple</button></div></section>${CFG.url&&CFG.key?`<section class="card"><h3>Mode démo</h3><p class="small muted">Tu testes sur ce téléphone seulement. Pour jouer chacun sur son téléphone, passe en mode connecté.</p><button class="btn full" data-act="goCloud">Créer ou rejoindre notre couple</button></section>`:""}`;
+}
+
+/* ---------- trend de la semaine ---------- */
+const TK={duel:"Duel de questions",paint:"Dessin à deux",mash:"Soirée tirée au sort",montage:"Montage photo"};
+function vTrend(){
+  const t=TRENDS.find(x=>x.id===S.trendId)||TRENDS[0],cur=t===TRENDS[0];
+  return `${head("Trend","games")}
+  <section class="slot pop"><p class="when">${cur?"Trend de la semaine":"Archive · semaine du "+fr(t.date,{day:"numeric",month:"long"})}</p><p class="what">${esc(t.t)}</p><p class="meta">${esc(t.d)}</p><div class="row"><button class="btn grow" data-act="trendPlay" data-id="${t.id}">Jouer · ${TK[t.k]}</button></div></section>
+  <section class="card"><h3>Gardez une trace</h3><p class="muted small">Filmez votre version de la trend et scellez-la dans une capsule à rouvrir dans quelques mois.</p><button class="btn ghost full" data-act="vidCap" data-t="${esc(t.t)}">Filmer et sceller notre vidéo</button></section>
+  <section class="card"><h3>Archives</h3><ul class="items">${TRENDS.map(x=>`<li><div class="t"><b>${esc(x.t)}</b><br><span class="small muted">Semaine du ${fr(x.date,{day:"numeric",month:"long"})} · ${TK[x.k]}</span></div>${x===t?`<span class="chip a">ouverte</span>`:`<button class="btn sm ghost" data-act="trendOpen" data-id="${x.id}">Ouvrir</button>`}</li>`).join("")}</ul></section>`;
+}
+const pens=()=>`<div class="row wrap" role="group" aria-label="Couleur">${PENS.map(c=>`<button class="sw ${(S.pen||PENS[0])===c?"on":""}" style="background:${c}" data-act="pen" data-c="${c}" aria-label="Couleur ${c}"></button>`).join("")}</div>`;
+function vPaint(){
+  const P=S.paint,h=head("Paint your partner","trend");
+  if(P.step===0||P.step===2){const dr=P.step===0?0:1;return `${h}<section class="card pop"><p class="muted">${N(dr)}, dessine ${N(1-dr)} sans qu'il ou elle regarde.</p><canvas class="draw" id="cv" width="600" height="600" aria-label="Zone de dessin"></canvas>${pens()}<div class="row"><button class="btn ghost" data-act="drawClear">Effacer</button><button class="btn grow" data-act="paintDone">J'ai fini</button></div></section>`}
+  if(P.step===1)return `${h}<section class="card pass pop">${pf(1,100)}<h2>Passe le téléphone à ${N(1)}</h2><p class="muted">À ton tour de dessiner ${N(0)}. Pas le droit de regarder le portrait de ${N(0)}.</p><button class="btn" data-act="paintNext">C'est moi</button></section>`;
+  return `${h}<section class="card pop"><h2>Les portraits</h2><div class="grid2">${[0,1].map(p=>`<div><img class="photo" style="aspect-ratio:1;background:#fff" src="${P.img[p]}" alt="${N(1-p)} dessiné par ${N(p)}"><p class="small" style="text-align:center;margin-top:6px"><b>${N(1-p)}</b> vu par ${N(p)}</p></div>`).join("")}</div>
+  <div class="grid2"><button class="btn ghost" data-act="paintKeep">Garder en souvenir</button><button class="btn" data-act="vidCap" data-t="Paint your partner">Filmer notre version</button></div><button class="link" data-act="trendPlay" data-id="paint">Rejouer</button></section>`;
+}
+function mashRoll(){
+  const restos=D.lists.restos.filter(x=>!x.done).map(x=>x.t),acts=D.ideas.filter(i=>!/resto|brunch/i.test(i.t)).map(i=>i.t);
+  S.mash={r:shuffle(restos.length?restos:["Pizzeria du coin","Sushi","Burger maison"])[0],a:shuffle(acts.length?acts:["Balade","Ciné"])[0],d:shuffle(DESSERTS)[0],rr:S.mash?S.mash.rr+1:0};
+}
+function vMash(){
+  const M=S.mash;
+  return `${head("Date Night M.A.S.H.","trend")}<section class="card pop"><p class="muted">Le hasard a parlé. Règle du jeu : un seul relancer, ensuite pas le droit de refuser.</p>
+  <div class="mash"><div style="background:#ffd23f"><small>Le resto</small><b>${esc(M.r)}</b></div><div style="background:#cfdcff"><small>L'activité</small><b>${esc(M.a)}</b></div><div style="background:#ffb3c7"><small>Le dessert</small><b>${esc(M.d)}</b></div></div>
+  <div class="grid2"><button class="btn ghost" data-act="mashRe" ${M.rr>=1?"disabled":""}>${M.rr>=1?"Plus de relancer":"Relancer (1 fois)"}</button><button class="btn" data-act="mashPlan">Caler la soirée</button></div>
+  <button class="btn ghost full" data-act="vidCap" data-t="Date Night M.A.S.H.">Filmer notre version</button></section>`;
+}
+function montSlides(){
+  const L=D.souvenirs.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(s=>({t:s.t,date:s.date,img:(s.e[0]&&s.e[0].photo)||(s.e[1]&&s.e[1].photo)||null}));
+  return L.length?L:[{t:"Ajoutez des souvenirs avec photos",date:TODAY,img:null}];
+}
+function vMontage(){
+  const L=montSlides(),i=S.mi||0,end=i>=L.length,s=L[Math.min(i,L.length-1)];
+  const bg=["#ffd23f","#5b8cff","#ffb3c7","#b8f0d8","#ff9f6e","#c69cff"][i%6];
+  const frame=end?`<div class="fr" style="display:grid;place-items:center;background:var(--bg)"><div style="text-align:center"><div class="duo">${pf(0,110)}<div class="r">${pf(1,110)}</div></div><p style="font-size:34px;font-weight:800;color:var(--onbg);margin-top:12px">My moon,<br>my man</p><p class="onbg">${N(0)} & ${N(1)}</p></div></div>`
+    :`<div class="fr" key="${i}">${s.img?`<img src="${s.img}" alt="">`:`<div class="ph" style="background:${bg};font-size:72px">${esc((s.t||"?")[0])}</div>`}<div class="cap">${esc(s.t)}<br><span style="font-weight:400;font-size:15px">${fr(s.date,{month:"long",year:"numeric"})}</span></div></div>`;
+  return `${head("My Moon My Man","trend")}<div class="mont pop" aria-live="polite">${frame}</div>
+  <div class="prog">${L.map((_,k)=>`<span class="${k<=i?"on":""}"></span>`).join("")}<span class="${end?"on":""}"></span></div>
+  <p class="small onbg" style="text-align:center">Lance l'enregistrement d'écran de ton téléphone, mets le son de la trend, et le montage est prêt à poster. Plus vous ajoutez de photos à vos souvenirs, plus il est beau.</p>
+  <div class="grid2"><button class="btn ghost" data-act="trendPlay" data-id="moon">Rejouer</button><button class="btn" data-act="vidCap" data-t="My Moon My Man">Sceller notre vidéo</button></div>`;
+}
+
+/* ---------- soirée hot ---------- */
+function vHotGate(){
+  const H=S.hotCfg||(S.hotCfg={ok:[false,false],lvl:"hot",mode:"mix",where:"near"});
+  const wait=D.hotLog.filter(c=>!c.a[ME()]&&c.a[OT()]).length;
+  return `${head("Soirée hot","games")}<div class="spicy" style="display:grid;gap:14px">
+  <section class="card pop"><h2>Rien que vous deux</h2><p class="muted" style="margin-top:6px">Des questions et des défis pour se découvrir et pimenter la soirée. Chacun peut passer n'importe quelle carte avec le joker, sans se justifier. Et on peut tout arrêter à tout moment.</p>
+  ${[0,1].map(p=>`<button class="consent ${H.ok[p]?"on":""}" data-act="hotOk" data-p="${p}"><span class="box">${H.ok[p]?"✓":""}</span><span><b>${N(p)}</b> : j'ai 18 ans ou plus et j'ai envie de jouer</span></button>`).join("")}
+  <label>Vous êtes</label><div class="seg"><button class="${H.where==="near"?"on":""}" data-act="hotWhere" data-v="near">Ensemble</button><button class="${H.where==="far"?"on":""}" data-act="hotWhere" data-v="far">À distance${wait?` (${wait})`:""}</button></div>
+  ${H.where==="far"?`<p class="small muted">Chacun écrit sa réponse sur son téléphone. Celle de l'autre se dévoile seulement quand tu as écrit la tienne. Parfait pour faire monter l'envie avant de se retrouver.</p>`:""}
+  <label>Niveau</label><div class="seg"><button class="${H.lvl==="hot"?"on":""}" data-act="hotLvl" data-v="hot">Hot</button><button class="${H.lvl==="plus"?"on":""}" data-act="hotLvl" data-v="plus">Hot++</button></div>
+  ${H.where==="near"?`<label>Cartes</label><div class="seg"><button class="${H.mode==="q"?"on":""}" data-act="hotMode" data-v="q">Questions</button><button class="${H.mode==="mix"?"on":""}" data-act="hotMode" data-v="mix">Questions + défis</button></div>`:""}
+  <button class="btn full" data-act="hotStart" ${H.ok[0]&&H.ok[1]?"":"disabled"}>Commencer</button></section>
+  ${tile("lock","#ffb3c7","Nos envies","Oui, peut-être, non : seuls vos points communs s'affichent","go","data-v=envies")}</div>`;
+}
+function vHot(){
+  const G=S.hot,c=G.deck[G.i];
+  if(!c)return `${head("Soirée hot","hotGate")}<div class="spicy"><section class="card pass pop"><h2>Fin du paquet</h2><p class="muted">${G.done} cartes jouées, ${G.jok} jokers.</p>${G.lvl==="hot"?`<button class="btn" data-act="hotUp">Passer en Hot++</button>`:""}<button class="btn ghost" data-act="hotStart">Nouveau paquet</button></section></div>`;
+  const p=G.i%2;
+  return `<div class="top"><button class="back" data-act="go" data-v="hotGate">← Stop</button><h1 style="flex:1;font-size:24px">${G.lvl==="hot"?"Hot":"Hot++"}</h1><span class="onbg small">${G.i+1} / ${G.deck.length}</span></div>
+  <div class="spicy" style="display:grid;gap:14px"><section class="hotcard ${G.lvl==="plus"?"plus":""} pop"><div class="spread"><div class="row">${pf(p,40)}<b>À toi, ${N(p)}</b></div><span class="chip">${c.k}</span></div><p class="txt">${esc(c.t)}</p><p class="small" style="opacity:.8">${c.k==="Défi"?`${N(p)} le fait pour ${N(1-p)}.`:`${N(p)} répond à ${N(1-p)}.`}</p></section>
+  <div class="grid2"><button class="btn ghost" data-act="hotJoker">Joker</button><button class="btn" data-act="hotNext">${c.k==="Défi"?"Fait":"Répondu"}</button></div>
+  ${G.lvl==="hot"?`<button class="link onbg" data-act="hotUp">Monter en Hot++</button>`:""}</div>`;
+}
+function vHotFar(){
+  const L=D.hotLog,cur=L.find(c=>!c.a[ME()]),lvl=S.hotCfg?S.hotCfg.lvl:"hot";
+  const ans=x=>x?(x.j?"<i>Joker</i>":esc(x.t)):"";
+  const hist=L.filter(c=>c.a[ME()]).slice().reverse();
+  return `<div class="top"><button class="back" data-act="go" data-v="hotGate">← Stop</button><h1 style="flex:1;font-size:24px">À distance</h1>${meBtn()}</div>
+  <div class="spicy" style="display:grid;gap:14px">
+  ${cur?`<section class="hotcard ${cur.lvl==="plus"?"plus":""} pop"><div class="spread"><div class="row">${pf(ME(),40)}<b>${cur.a[OT()]?`${N(OT())} a déjà répondu`:`À toi, ${N(ME())}`}</b></div><span class="chip">${cur.lvl==="plus"?"Hot++":"Hot"}</span></div><p class="txt">${esc(cur.t)}</p>
+    <textarea id="hfA" placeholder="Écris ta réponse…" style="background:#ffffff1f;border-color:#ffffff40;color:#fff;min-height:110px"></textarea>
+    <p class="small" style="opacity:.85">${cur.a[OT()]?`Sa réponse se dévoile dès que tu envoies la tienne.`:`${N(OT())} verra ta réponse après avoir écrit la sienne.`}</p></section>
+    <div class="grid2"><button class="btn ghost" data-act="hfJoker" data-id="${cur.id}">Joker</button><button class="btn" data-act="hfSend" data-id="${cur.id}">Envoyer</button></div>`
+  :`<section class="card pass pop"><h2>Nouvelle carte</h2><p class="muted">Tire une carte : vous y répondez chacun de votre côté, et les réponses se dévoilent quand vous avez répondu tous les deux.</p><div class="seg" style="width:100%"><button class="${lvl==="hot"?"on":""}" data-act="hotLvl" data-v="hot">Hot</button><button class="${lvl==="plus"?"on":""}" data-act="hotLvl" data-v="plus">Hot++</button></div><button class="btn" data-act="hfDraw">Tirer une carte</button></section>`}
+  ${hist.length?`<section class="card"><h3>Vos échanges</h3><ul class="items">${hist.map(c=>`<li style="display:block"><b>${esc(c.t)}</b>${c.a[OT()]?[0,1].map(p=>`<p class="small" style="margin-top:6px"><span class="chip ${p?"b":"a"}">${N(p)}</span> ${ans(c.a[p])}</p>`).join(""):`<p class="small" style="margin-top:6px"><span class="chip ${ME()?"b":"a"}">${N(ME())}</span> ${ans(c.a[ME()])}</p><p class="small muted" style="margin-top:4px">En attente de la réponse de ${N(OT())}</p>`}</li>`).join("")}</ul></section>`:""}
+  <p class="small onbg">Pour tester seul : envoie ta réponse, puis appuie sur ton avatar pour passer sur le profil de ${N(OT())}.</p></div>`;
+}
+function vEnvies(){
+  const E=D.envies,h=head("Nos envies","hotGate"),V=S.env;
+  if(V&&V.pass)return `${h}<div class="spicy"><section class="card pass pop">${pf(V.p,100)}<h2>Passe le téléphone à ${N(V.p)}</h2><p class="muted">${N(1-V.p)} a répondu. Ses réponses resteront secrètes.</p><button class="btn" data-act="envGo">C'est moi</button></section></div>`;
+  if(V){const it=ENVIES[V.i];return `${h}<div class="spicy" style="display:grid;gap:14px"><div class="prog">${ENVIES.map((_,k)=>`<span class="${k<=V.i?"on":""}"></span>`).join("")}</div><section class="hotcard pop"><div class="row">${pf(V.p,40)}<b>${N(V.p)}, en secret</b></div><p class="txt">${esc(it)}</p><p class="small" style="opacity:.8">Ça te tente ?</p></section><div class="opts" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button class="opt" data-act="envAns" data-v="0">Non</button><button class="opt" data-act="envAns" data-v="1">Peut-être</button><button class="opt" data-act="envAns" data-v="2">Oui</button></div></div>`}
+  if(E[0]&&E[1]){
+    const yes=[],talk=[];ENVIES.forEach((x,i)=>{const a=E[0][i],b=E[1][i];if(!a||!b)return;if(a===2&&b===2)yes.push(x);else talk.push(x)});
+    return `${h}<div class="spicy" style="display:grid;gap:14px"><section class="card pop"><h2>Partants tous les deux</h2><ul class="items">${yes.map(x=>`<li><span class="dot" style="background:#ff3d6e"></span><span class="t">${esc(x)}</span></li>`).join("")||"<li class='muted'>Pas encore de oui commun.</li>"}</ul></section>
+    <section class="card"><h3>À en parler</h3><p class="small muted">Au moins un « peut-être », et aucun non.</p><ul class="items">${talk.map(x=>`<li><span class="t">${esc(x)}</span></li>`).join("")||"<li class='muted'>Rien ici.</li>"}</ul></section>
+    <p class="small onbg">Ce que l'un de vous a refusé n'apparaît jamais, et personne ne voit les réponses de l'autre.</p><button class="btn ghost full" data-act="envReset">Refaire le questionnaire</button></div>`;
+  }
+  if(CLOUD&&E[ME()]&&!E[OT()])return `${h}<div class="spicy"><section class="card pass pop">${pf(OT(),100)}<h2>En attente de ${N(OT())}</h2><p class="muted">Tes réponses sont enregistrées et restent secrètes. Vos points communs s'afficheront quand ${N(OT())} aura répondu sur son téléphone.</p><button class="btn ghost" data-act="envReset">Refaire mes réponses</button></section></div>`;
+  const first=CLOUD?ME():E[0]?1:0;
+  return `${h}<div class="spicy"><section class="card pop"><h2>Ce qui vous tente</h2><p class="muted" style="margin-top:6px">${ENVIES.length} envies. Chacun répond en secret : oui, peut-être ou non. À la fin, l'appli montre seulement ce qui vous tente tous les deux. Les « non » restent cachés pour toujours.</p>${E[1-first]?`<p class="small">${N(1-first)} a déjà répondu.</p>`:""}<button class="btn full" style="margin-top:14px" data-act="envStart" data-p="${first}">${N(first)} commence</button></section></div>`;
+}
+
+/* ---------- inscription ---------- */
+const ERR={code_inconnu:"Ce code de couple n'existe pas. Vérifie-le.",mauvais_code_secret:"Prénom ou code secret incorrect.",trop_essais:"Trop d'essais. Réessaie dans 15 minutes.",pin:"Le code secret, c'est 4 chiffres.",name:"Écris ton prénom (20 lettres max).",auth:"Connexion impossible, réessaie."};
+const errMsg=e=>{const m=(e&&e.message)||"";for(const k in ERR)if(m.includes(k))return ERR[k];return /fetch|network/i.test(m)?"Pas de connexion internet.":"Oups, ça n'a pas marché. Réessaie."};
+const inviteLink=()=>`${location.origin}${location.pathname}?join=${encodeURIComponent(D.code)}`;
+function vWelcome(){
+  const t=S.wTab||(S.wJoin?"join":"create");
+  return `<section class="pop" style="text-align:center;padding-top:20px"><svg width="150" height="150" aria-label="Logo Nous Deux" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">  <defs>    <path id="h" d="M50 90C22 71 5 54 5 33C5 18 16 7 30 7C39 7 46 12 50 19C54 12 61 7 70 7C84 7 95 18 95 33C95 54 78 71 50 90Z"/>    <clipPath id="L"><rect x="0" y="0" width="50" height="100"/></clipPath>    <clipPath id="R"><rect x="50" y="0" width="50" height="100"/></clipPath>  </defs>  <ellipse cx="50" cy="94" rx="26" ry="3.5" fill="#1d0f14" opacity=".18"/>  <use href="#h" fill="#ffd23f" clip-path="url(#L)"/>  <use href="#h" fill="#5b8cff" clip-path="url(#R)"/>  <path d="M8 40C10 58 26 72 50 88" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-linecap="round" clip-path="url(#L)"/>  <line x1="50" y1="20" x2="50" y2="89" stroke="#1d0f14" stroke-width="3"/>  <use href="#h" fill="none" stroke="#1d0f14" stroke-width="4.5" stroke-linejoin="round"/>  <g fill="#1d0f14">    <circle cx="25" cy="36" r="3.6"/><circle cx="38" cy="38" r="3.6"/>    <circle cx="62" cy="38" r="3.6"/><circle cx="75" cy="36" r="3.6"/>  </g>  <g fill="#ff6f8a" opacity=".6"><ellipse cx="22" cy="47" rx="4.5" ry="3"/><ellipse cx="78" cy="47" rx="4.5" ry="3"/></g>  <g fill="none" stroke="#1d0f14" stroke-width="3.4" stroke-linecap="round">    <path d="M28 47Q34 53 41 48"/><path d="M59 48Q66 53 72 47"/>  </g></svg><h1 style="font-size:46px;margin-top:10px">Nous Deux</h1><p class="onbg" style="margin-top:6px">L'appli de votre couple : vos moments, vos jeux, vos souvenirs.</p></section>
+  <div class="seg"><button class="${t==="create"?"on":""}" style="background:${t==="create"?"":"var(--card)"}" data-act="wTab" data-v="create">Créer notre couple</button><button class="${t==="join"?"on":""}" style="background:${t==="join"?"":"var(--card)"}" data-act="wTab" data-v="join">J'ai un code</button></div>
+  ${t==="create"?`<section class="card"><h3>Tu commences</h3><p class="small muted">Tu recevras un code à envoyer à ta moitié.</p>
+    <label for="wN">Ton prénom</label><input id="wN" maxlength="20" autocomplete="given-name">
+    <label for="wP">Ton code secret (4 chiffres)</label><input id="wP" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="new-password">
+    <label for="wP2">Confirme ton code secret</label><input id="wP2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="new-password">
+    <button class="btn full" style="margin-top:14px" data-act="wCreate">Créer notre couple</button></section>`
+  :`<section class="card"><h3>${S.wJoin?"On t'a invité·e":"Avec votre code de couple"}</h3><p class="small muted">Pour rejoindre ta moitié, ou retrouver ton compte sur un nouveau téléphone.</p>
+    <label for="wC">Code de couple</label><input id="wC" value="${esc(S.wJoin||"")}" placeholder="LUNE-4821" autocapitalize="characters" style="text-transform:uppercase">
+    <label for="wN">Ton prénom</label><input id="wN" maxlength="20" autocomplete="given-name">
+    <label for="wP">Ton code secret (4 chiffres)</label><input id="wP" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="current-password">
+    <p class="small muted" style="margin-top:6px">Première fois ? Choisis ton code secret maintenant, il te servira à te reconnecter.</p>
+    <button class="btn full" style="margin-top:14px" data-act="wJoin">C'est parti</button></section>`}
+  <p class="small onbg" style="text-align:center">Pas d'e-mail, pas de mot de passe : juste un prénom et un code à 4 chiffres. Vos données ne sont visibles que par vous deux.</p>
+  <button class="link onbg" style="display:block;margin:0 auto" data-act="demo">Essayer sans compte, sur ce téléphone</button>`;
+}
+function vInvite(){
+  return `<section class="card pop" style="text-align:center"><div class="duo">${pf(0,90)}<div class="r" style="opacity:.35">${pf(1,90)}</div></div><h2 style="margin-top:8px">Votre couple est créé</h2><p class="muted">Envoie ce code ou ce lien à ta moitié pour qu'elle vous rejoigne.</p>
+  <p style="font-size:34px;font-weight:800;letter-spacing:.04em;margin:14px 0">${esc(D.code)}</p>
+  <div class="grid2"><button class="btn ghost" data-act="invCopy">Copier le lien</button><button class="btn" data-act="invShare">Envoyer</button></div></section>
+  <section class="card"><h3>Ajoute l'appli à ton écran d'accueil</h3><p class="small muted">iPhone : bouton Partager puis « Sur l'écran d'accueil ». Android : menu ⋮ puis « Installer l'application ».</p></section>
+  <button class="btn full" data-act="invDone">C'est parti</button>`;
+}
+
+/* ---------- rendu ---------- */
+const VIEWS={today:vToday,agenda:vAgenda,checkin:vCheckin,games:vGames,word:vWord,game:vGame,gameEnd:vGameEnd,party:vParty,league:vLeague,bets:vBets,draw:vDraw,mem:vMem,wrapped:vWrapped,more:vMore,tasks:vTasks,lists:vLists,ideas:vIdeas,capsules:vCaps,dates:vDates,places:vPlaces,settings:vSettings,trend:vTrend,paint:vPaint,mash:vMash,montage:vMontage,hotGate:vHotGate,hot:vHot,hotFar:vHotFar,envies:vEnvies,welcome:vWelcome,invite:vInvite};
+const TABS=[["today","Aujourd'hui","sun"],["agenda","Agenda","cal"],["games","Jeux","game"],["mem","Souvenirs","mem"],["more","Plus","more"]];
+let lastView="";
+function render(){
+  app.innerHTML=(VIEWS[S.view]||vToday)();
+  nav.innerHTML=TABS.map(([v,l,i])=>`<button class="${S.tab===v?"on":""}" data-act="tab" data-v="${v}" aria-current="${S.tab===v?"page":"false"}">${ic(i)}<span>${l}</span></button>`).join("");
+  if(lastView!==S.view){window.scrollTo(0,0);lastView=S.view}
+  nav.parentNode.style.display=["welcome","invite"].includes(S.view)?"none":"";S.pendingRender=false;
+  if(document.getElementById("cv"))initCanvas();
+  document.body.classList.toggle("hot",["hotGate","hot","hotFar","envies"].includes(S.view));
+  if(S.view==="montage"){if(!S.mt)S.mt=setInterval(()=>{if(S.view!=="montage"){clearInterval(S.mt);S.mt=null;return}S.mi=(S.mi||0)+1;if(S.mi>=montSlides().length){clearInterval(S.mt);S.mt=null}render()},2600)}
+  else if(S.mt){clearInterval(S.mt);S.mt=null}
+  document.querySelectorAll("video[data-vid]").forEach(v=>{if(CLOUD&&v.dataset.cloud){sb.storage.from("videos").createSignedUrl(`${C.meta.cid}/${v.dataset.vid}`,3600).then(r=>{if(r.data)v.src=r.data.signedUrl;else v.outerHTML="<p class='small muted'>Vidéo indisponible.</p>"});return}idb.get(v.dataset.vid).then(b=>{if(b)v.src=URL.createObjectURL(b);else v.outerHTML="<p class='small muted'>Vidéo introuvable sur ce téléphone.</p>"}).catch(()=>{})});
+}
+function go(v){S.view=v;render()}
+
+/* dessin */
+function initCanvas(){
+  const cv=document.getElementById("cv");if(!cv)return;const x=cv.getContext("2d");
+  x.fillStyle="#fff";x.fillRect(0,0,600,600);x.lineWidth=10;x.lineCap="round";x.lineJoin="round";x.strokeStyle="#1d0f14";
+  let on=false;const pos=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)/r.width*600,(e.clientY-r.top)/r.height*600]};
+  cv.addEventListener("pointerdown",e=>{on=true;cv.setPointerCapture(e.pointerId);const [a,b]=pos(e);x.strokeStyle=S.pen||"#1d0f14";x.beginPath();x.moveTo(a,b);x.lineTo(a+.1,b);x.stroke()});
+  cv.addEventListener("pointermove",e=>{if(!on)return;const [a,b]=pos(e);x.lineTo(a,b);x.stroke()});
+  const up=()=>{on=false};cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+}
+function resizePhoto(file,cb){
+  const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const m=640,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",.72))};im.onerror=()=>cb(null);im.src=r.result};r.onerror=()=>cb(null);r.readAsDataURL(file);
+}
+const normalize=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/^(un|une|le|la|les|l'|des)\s+/,"").replace(/[^a-z ]/g,"").trim();
+
+/* ---------- actions ---------- */
+async function ensureAuth(){const s=await sb.auth.getSession();if(!s.data.session){const r=await sb.auth.signInAnonymously();if(r.error)throw r.error}}
+async function startCloud(){const r=await sb.rpc("my_couple");if(r.error||!r.data)throw r.error||new Error("no_couple");C={base:{},since:null,meta:r.data};D=unflatten({},C.meta);keepCache();await sync()}
+const A={
+  tab:d=>{S.tab=d.v;S.view=d.v;render()},
+  go:d=>go(d.v),
+  switch:()=>{if(CLOUD)return go("settings");D.me=OT();save();S.ci=null;S.chosen=null;render();toast(`Tu es maintenant ${D.names[D.me]}`)},
+  thumb:()=>{D.thumbs.push({id:uid(),from:ME(),at:Date.now()});save();toast(CLOUD?`${D.names[OT()]} le verra en ouvrant l'appli`:`${D.names[OT()]} va sentir son téléphone vibrer`);render()},
+  plan:d=>{const i=D.ideas.find(x=>x.id===d.idea);addMoment(i.t,d.date,+d.s,i.dur);toast("Ajouté à vos deux agendas");render()},
+  slot:d=>{S.slot={date:d.date,s:+d.s,e:+d.e};const len=+d.e-+d.s,fit=D.ideas.filter(i=>i.dur<=len).sort((a,b)=>a.b-b.b);
+    sheet(`<h2>Libres à deux</h2><p class="muted">${fr(d.date)} · de ${fromMin(+d.s)} à ${fromMin(+d.e)}</p>
+    <label for="slS">On commence à</label><input id="slS" type="time" value="${hm(+d.s)}" min="${hm(+d.s)}" max="${hm(+d.e)}">
+    <label>Choisis une idée de votre banque</label>${fit.map(i=>`<button class="pick" data-act="slotPick" data-id="${i.id}"><span class="t"><b>${esc(i.t)}</b><br><span class="small muted">${Math.round(i.dur/60*10)/10} h · ${BUD[i.b]} · ${i.io==="in"?"dedans":"dehors"}</span></span><span>›</span></button>`).join("")||"<p class='small muted'>Aucune idée de la banque ne rentre dans ce créneau.</p>"}
+    <label for="slC">Ou autre chose</label><input id="slC" placeholder="Ex. dîner chez mes parents"><label for="slD">Durée</label><select id="slD">${[60,90,120,180,240].filter(x=>x<=len).concat(len<60?[len]:[]).map(x=>`<option value="${x}">${fromMin(x).replace(/^0/,"")}</option>`).join("")}</select>
+    <button class="btn full" style="margin-top:14px" data-act="slotCustom">Prévoir</button>`)},
+  slotPick:d=>{const i=D.ideas.find(x=>x.id===d.id),s=toMin(val("slS")||hm(S.slot.s));if(s<S.slot.s||s+i.dur>S.slot.e)return toast("Ça dépasse le créneau, commence plus tôt");addMoment(i.t,S.slot.date,s,i.dur);close();toast("Ajouté à vos deux agendas");render()},
+  slotCustom:()=>{const t=val("slC"),dur=+val("slD"),s=toMin(val("slS")||hm(S.slot.s));if(!t)return toast("Écris ce que vous prévoyez");if(s<S.slot.s||s+dur>S.slot.e)return toast("Ça dépasse le créneau, commence plus tôt");addMoment(t,S.slot.date,s,dur);close();toast("Ajouté à vos deux agendas");render()},
+  momNew:()=>sheet(`<h2>Prévoir un moment</h2><label for="mnT">Quoi</label><input id="mnT" placeholder="Ex. ciné"><label for="mnD">Jour</label><input id="mnD" type="date" value="${TODAY}"><div class="grid2"><div><label for="mnS">Début</label><input id="mnS" type="time" value="19:00"></div><div><label for="mnE">Fin</label><input id="mnE" type="time" value="21:00"></div></div><button class="btn full" style="margin-top:14px" data-act="momSave">Prévoir</button>`),
+  momSave:()=>{const t=val("mnT"),dd=val("mnD"),s=val("mnS"),e=val("mnE");if(!t||!dd||!s||!e||e<=s)return toast("Remplis tout, avec une fin après le début");addMoment(t,dd,toMin(s),toMin(e)-toMin(s));close();toast("Ajouté à vos deux agendas");render()},
+  momInfo:d=>{const m=D.moments.find(x=>x.id===d.id);sheet(`<h2>${esc(m.t)}</h2><p class="muted">${fr(m.date)} · ${m.s.replace(":","h")}–${m.e.replace(":","h")}</p><div class="grid2" style="margin-top:16px"><button class="btn ghost" data-act="momDel" data-id="${m.id}">Annuler ce moment</button><button class="btn" data-act="momentDone" data-id="${m.id}">C'est fait</button></div>`)},
+  momDel:d=>{D.moments=D.moments.filter(x=>x.id!==d.id);save();close();toast("Moment annulé");render()},
+  busyInfo:d=>{const b=D.busy.find(x=>x.id===d.id);sheet(`<h2>${esc(b.l)}</h2><p class="muted">${N(b.p)} · ${b.date?fr(b.date):"chaque "+["lundi","mardi","mercredi","jeudi","vendredi","samedi","dimanche"][b.day]} · ${b.s.replace(":","h")}–${b.e.replace(":","h")}</p><button class="btn ghost full" style="margin-top:16px" data-act="delBusy" data-id="${b.id}">Supprimer</button>`)},
+  momentDone:d=>{const m=D.moments.find(x=>x.id===d.id);m.done=true;const s={id:uid(),t:m.t,date:m.date,place:"",city:"",e:[null,null]};D.souvenirs.push(s);save();S.tab="mem";S.view="mem";render();A.memAdd({id:s.id})},
+  budget:d=>{S.budget=+d.v;render()},io:d=>{S.io=d.v;render()},agendaP:d=>{S.agendaP=+d.v;render()},
+  addBusy:()=>sheet(`<h2>Emploi du temps de ${N(S.agendaP)}</h2><label for="bL">Quoi</label><input id="bL" placeholder="Cours, stage, garde, boulot…"><label>Ça revient</label><div class="seg" id="bM"><button class="on" data-act="bMode" data-v="week">Chaque semaine</button><button data-act="bMode" data-v="once">Une seule fois</button></div><div id="bWw"><label>Jours</label><div class="seg" id="bD">${DAYS.map((x,i)=>`<button data-act="bDay" data-v="${i}">${x}</button>`).join("")}</div></div><div id="bOw" hidden><label for="bDt">Le</label><input id="bDt" type="date" value="${TODAY}"></div><div class="grid2"><div><label for="bS">Début</label><input id="bS" type="time" value="09:00"></div><div><label for="bE">Fin</label><input id="bE" type="time" value="17:00"></div></div><button class="btn full" style="margin-top:14px" data-act="busySave">Ajouter</button>`),
+  bMode:(d,b)=>{A.radio(d,b);document.getElementById("bWw").hidden=d.v!=="week";document.getElementById("bOw").hidden=d.v==="week"},
+  bDay:(d,b)=>b.classList.toggle("on"),
+  busySave:()=>{const once=document.querySelector("#bM .on").dataset.v==="once",s=val("bS"),e=val("bE"),l=val("bL")||"Occupé";if(!s||!e||e<=s)return toast("La fin doit être après le début");
+    if(once){const dt=val("bDt");if(!dt)return toast("Choisis le jour");D.busy.push({id:uid(),p:S.agendaP,date:dt,s,e,l})}
+    else{const days=[...document.querySelectorAll("#bD button.on")].map(b=>+b.dataset.v);if(!days.length)return toast("Choisis au moins un jour");days.forEach(day=>D.busy.push({id:uid(),p:S.agendaP,day,s,e,l}))}
+    save();close();toast("Ajouté à l'agenda");render()},
+  delBusy:d=>{D.busy=D.busy.filter(b=>b.id!==d.id);save();close();render()},
+  ciE:d=>{S.ci.energy=+d.v;render()},ciB:d=>{S.ci.busy=d.v==="1";render()},ciN:d=>{const n=S.ci.need,i=+d.v;n.includes(i)?n.splice(n.indexOf(i),1):n.push(i);render()},
+  ciSave:()=>{const c=ck().slice();c[ME()]=S.ci;D.checkin[wk()]=c;S.ci=null;save();render()},
+  ciReset:()=>{const c=ck().slice();c[ME()]=null;D.checkin[wk()]=c;save();render()},
+  takeTasks:d=>{D.tasks.forEach(t=>{if(t.p===+d.p&&!t.done)t.p=1-d.p});save();toast("Tâches transférées");render()},
+  wordTry:()=>{const g=val("wIn").toUpperCase().normalize("NFD").replace(/[^A-Z]/g,"");if(g.length!==5)return toast("Il faut 5 lettres");const ws=wordState(),m=ws.p[ME()];m.g.push(g);if(g===wordOfDay()){m.done=true;m.won=true}else if(m.g.length>=6){m.done=true;m.won=false}save();render();document.getElementById("wIn")?.focus()},
+  start:d=>startGame(d.k),
+  gAns:d=>{const G=S.G,r=G.rounds[G.ri],v=gOpts(G,r)[+d.i];if(G.phase==="a"){G.ans=[v];G.phase="pass"}else{G.ans[1]=v;const ok=G.ans[0]===G.ans[1];if(ok)G.scores[r.ci]++;G.log.push({q:r.subj!=null?r.q.replace("{X}",G.couples[r.ci][r.subj]):r.q,ok});G.phase="r"}render()},
+  gNext:()=>{S.G.phase="b";render()},
+  gGo:()=>{const G=S.G;if(G.ri===G.rounds.length-1){finish();return}G.ri++;G.phase="a";G.ans=[];render()},
+  quitGame:()=>{S.G=null;go("games")},
+  partyGo:()=>{const c=S.pc.map(x=>x.map(n=>n.trim()||"?"));startGame("party",c)},
+  pcAdd:()=>{S.pc.push(["",""]);render()},pcDel:d=>{S.pc.splice(+d.i,1);render()},
+  challenge:async d=>{const t=`${D.names[0]} & ${D.names[1]} vous défient sur Nous Deux : ${d.p} % à « ${{qui:"Qui de nous deux ?",trend:"La trend de la semaine",connais:"Tu me connais vraiment ?"}[d.k]} ». Vous faites mieux ?`;try{await navigator.clipboard.writeText(t);toast("Défi copié, colle-le dans votre groupe")}catch(e){sheet(`<h2>Ton défi</h2><p>${esc(t)}</p><p class="small muted">Copie ce texte et envoie-le à tes potes.</p>`)}},
+  lgPlus:d=>{D.league.find(x=>x.id===d.id).pts++;save();render()},
+  lgAdd:()=>{const n=val("lgN");if(!n)return;D.league.push({id:uid(),n,pts:0});save();render()},
+  betNew:()=>sheet(`<h2>Nouveau pari</h2><label for="bt">Le pari</label><input id="bt" placeholder="Je parie que…"><label for="bg">Le gage du perdant</label><input id="bg" placeholder="Ex. faire la vaisselle une semaine"><button class="btn full" style="margin-top:14px" data-act="betSave">Parier</button>`),
+  betSave:()=>{const t=val("bt"),g=val("bg");if(!t||!g)return toast("Remplis le pari et le gage");D.bets.push({id:uid(),t,gage:g,by:ME(),open:true});save();close();render()},
+  betWin:d=>{const b=D.bets.find(x=>x.id===d.id),w=+d.p;b.open=false;D.bons.push({id:uid(),from:1-w,to:w,t:b.gage,used:false});save();toast(`${D.names[1-w]} doit un bon à ${D.names[w]}`);render()},
+  bonNew:()=>sheet(`<h2>Offrir un bon à ${N(OT())}</h2><div class="seg" style="margin-top:8px">${["Un massage","Je fais la vaisselle","Resto offert","Grasse mat'","Tu choisis le film"].map(x=>`<button data-act="bonPick" data-v="${esc(x)}">${esc(x)}</button>`).join("")}</div><label for="bn">Ou écris le tien</label><input id="bn"><button class="btn full" style="margin-top:14px" data-act="bonSave">Offrir</button>`),
+  bonPick:d=>{document.getElementById("bn").value=d.v},
+  bonSave:()=>{const t=val("bn");if(!t)return toast("Choisis un bon");D.bons.push({id:uid(),from:ME(),to:OT(),t,used:false});save();close();toast("Bon envoyé");render()},
+  bonUse:d=>{D.bons.find(x=>x.id===d.id).used=true;save();toast("Bon utilisé, profite !");render()},
+  drawStart:d=>{const by=d&&d.swap&&S.draw?1-S.draw.by:ME();S.draw={by,word:shuffle(DESSINS)[0],phase:"draw"};go("draw")},
+  drawClear:()=>initCanvas(),
+  drawDone:()=>{S.draw.img=document.getElementById("cv").toDataURL("image/jpeg",.6);S.draw.phase="pass";render()},
+  drawGuess:()=>{S.draw.phase="guess";render()},
+  drawCheck:()=>{const g=val("gIn");if(!g)return;S.draw.guess=g;S.draw.ok=normalize(g)===normalize(S.draw.word);S.draw.phase="end";render()},
+  memNew:()=>sheet(`<h2>Nouveau souvenir</h2><label for="mT">Titre</label><input id="mT" placeholder="Ex. pique-nique au bord du lac"><div class="grid2"><div><label for="mD">Date</label><input id="mD" type="date" value="${TODAY}"></div><div><label for="mC">Ville</label><input id="mC" placeholder="Lille"></div></div><label for="mP">Lieu</label><input id="mP" placeholder="Optionnel"><button class="btn full" style="margin-top:14px" data-act="memCreate">Continuer</button>`),
+  memCreate:()=>{const t=val("mT");if(!t)return toast("Donne un titre");const s={id:uid(),t,date:val("mD")||TODAY,city:val("mC"),place:val("mP"),e:[null,null]};D.souvenirs.push(s);save();render();A.memAdd({id:s.id})},
+  memAdd:d=>{S.memId=d.id;S.memPhoto=null;sheet(`<h2>Ta version</h2><p class="small muted">${N(OT())} ne la verra qu'après avoir ajouté la sienne.</p><label for="mF">Une photo</label><input id="mF" type="file" accept="image/*"><div id="mPrev"></div><label for="mX">Une phrase</label><textarea id="mX" placeholder="Ce que tu retiens de ce moment"></textarea><button class="btn full" style="margin-top:14px" data-act="memSave">Ajouter</button>`)},
+  memSave:()=>{const x=val("mX");if(!x&&!S.memPhoto)return toast("Ajoute au moins une phrase");const s=D.souvenirs.find(y=>y.id===S.memId);s.e[ME()]={text:x,photo:S.memPhoto};save();close();render();toast(s.e[OT()]?"Vos deux versions sont révélées":"Ajouté, en attente de "+D.names[OT()])},
+  memDel:d=>{sheet(`<h2>Supprimer ce souvenir ?</h2><p class="muted">Les photos et les phrases de vous deux seront effacées.</p><div class="grid2" style="margin-top:14px"><button class="btn ghost" data-act="close">Annuler</button><button class="btn" data-act="memDelOk" data-id="${d.id}">Supprimer</button></div>`)},
+  memDelOk:d=>{D.souvenirs=D.souvenirs.filter(s=>s.id!==d.id);save();close();render()},
+  close:()=>close(),
+  tf:d=>{S.taskFilter=d.v;render()},
+  taskNew:()=>sheet(`<h2>Nouvelle tâche</h2><label for="tT">Quoi</label><input id="tT"><label>Pour qui</label><div class="seg" id="tP">${[0,1].map(p=>`<button class="${p===ME()?"on":""}" data-act="radio" data-v="${p}">${N(p)}</button>`).join("")}</div><label>Poids</label><div class="seg" id="tW"><button data-act="radio" data-v="1">Léger</button><button class="on" data-act="radio" data-v="2">Moyen</button><button data-act="radio" data-v="3">Charge mentale</button></div><button class="btn full" style="margin-top:14px" data-act="taskSave">Ajouter</button>`),
+  radio:(d,b)=>{b.parentNode.querySelectorAll("button").forEach(x=>x.classList.remove("on"));b.classList.add("on")},
+  taskSave:()=>{const t=val("tT");if(!t)return toast("Écris la tâche");D.tasks.push({id:uid(),t,p:+document.querySelector("#tP .on").dataset.v,w:+document.querySelector("#tW .on").dataset.v,done:false});save();close();render()},
+  taskTog:d=>{const t=D.tasks.find(x=>x.id===d.id);t.done=!t.done;t.at=t.done?TODAY:null;save();render()},
+  taskSwap:d=>{const t=D.tasks.find(x=>x.id===d.id);t.p=1-t.p;save();render()},
+  taskDel:d=>{D.tasks=D.tasks.filter(x=>x.id!==d.id);save();render()},
+  lt:d=>{S.listTab=d.v;render()},
+  liAdd:()=>{const t=val("liIn");if(!t)return;const it={id:uid(),t,done:false};if(S.listTab==="cadeaux"){it.by=ME();it.for=OT()}D.lists[S.listTab].push(it);save();render();document.getElementById("liIn")?.focus()},
+  liTog:d=>{const x=D.lists[S.listTab].find(y=>y.id===d.id);x.done=!x.done;save();render()},
+  liDel:d=>{D.lists[S.listTab]=D.lists[S.listTab].filter(y=>y.id!==d.id);save();render()},
+  spin:()=>{const ch=D.chooser.slice(-10),c=[0,1].map(p=>ch.filter(x=>x.p===p).length),w0=(c[1]+1)/(c[0]+c[1]+2),p=Math.random()<w0?0:1,el=document.getElementById("wheel");let n=0;const t=setInterval(()=>{el.textContent=D.names[n%2];n++;if(n>9){clearInterval(t);S.chosen=p;D.chooser.push({id:uid(),p,date:TODAY});save();render()}},110)},
+  pickIdea:()=>{S.picked=shuffle(D.ideas)[0];render()},
+  ideaNew:()=>sheet(`<h2>Nouvelle idée</h2><label for="iT">L'idée</label><input id="iT" placeholder="Ex. karaoké"><label>Durée</label><div class="seg" id="iD"><button data-act="radio" data-v="60">1 h</button><button class="on" data-act="radio" data-v="90">1 h 30</button><button data-act="radio" data-v="120">2 h</button><button data-act="radio" data-v="180">3 h +</button></div><label>Budget</label><div class="seg" id="iB"><button class="on" data-act="radio" data-v="0">Gratuit</button><button data-act="radio" data-v="1">Petit</button><button data-act="radio" data-v="2">Plaisir</button></div><label>Où</label><div class="seg" id="iO"><button class="on" data-act="radio" data-v="in">Dedans</button><button data-act="radio" data-v="out">Dehors</button></div><button class="btn full" style="margin-top:14px" data-act="ideaSave">Ajouter</button>`),
+  ideaSave:()=>{const t=val("iT");if(!t)return toast("Écris l'idée");const g=id=>document.querySelector(`#${id} .on`).dataset.v;D.ideas.push({id:uid(),t,dur:+g("iD"),b:+g("iB"),io:g("iO")});save();close();render()},
+  ideaDel:d=>{D.ideas=D.ideas.filter(x=>x.id!==d.id);save();render()},
+  capNew:()=>sheet(`<h2>Capsule pour ${N(OT())}</h2><label for="cM">Ton message</label><textarea id="cM"></textarea><label>Elle s'ouvre</label><div class="seg" id="cMo"><button class="on" data-act="capMode" data-v="date">À une date</button><button data-act="capMode" data-v="quand">Quand…</button></div><div id="cDw"><label for="cD">Le</label><input id="cD" type="date" value="${iso(addDays(new Date(),7))}"></div><div id="cQw" hidden><label for="cQ">Quand</label><input id="cQ" placeholder="Ex. quand tu doutes de toi"></div><button class="btn full" style="margin-top:14px" data-act="capSave">Sceller la capsule</button>`),
+  capMode:(d,b)=>{A.radio(d,b);document.getElementById("cDw").hidden=d.v!=="date";document.getElementById("cQw").hidden=d.v==="date"},
+  capSave:()=>{const m=val("cM"),mode=document.querySelector("#cMo .on").dataset.v;if(!m)return toast("Écris ton message");if(mode==="quand"&&!val("cQ"))return toast("Dis quand l'ouvrir");D.capsules.push({id:uid(),from:ME(),to:OT(),msg:m,mode,date:val("cD")||TODAY,cond:val("cQ"),opened:false});save();close();toast("Capsule scellée");render()},
+  capOpen:async d=>{if(CLOUD){const r=await sb.rpc("open_capsule",{p_id:d.id});if(r.error||!r.data)return toast("Pas encore le moment");C.since=null;await sync();render();return}D.capsules.find(x=>x.id===d.id).opened=true;save();render()},
+  dateAdd:()=>{const t=val("dT"),dd=val("dD");if(!t||!dd)return toast("Remplis le nom et le jour");D.dates.push({id:uid(),t,date:dd});save();render()},
+  dateDel:d=>{D.dates=D.dates.filter(x=>x.id!==d.id);save();render()},
+  saveNames:()=>{const a=val("n0"),b=val("n1");if(!a||!b)return toast("Deux prénoms, s'il te plaît");const old=`${D.names[0]} & ${D.names[1]}`;D.names=[a,b];const l=D.league.find(x=>x.n===old);if(l)l.n=`${a} & ${b}`;save();toast("Enregistré");render()},
+  quiPick:()=>{const seen=new Set((D.seen||{}).qui||[]),left=L=>L.filter(q=>!seen.has(q)).length;sheet(`<h2>Qui de nous deux ?</h2><p class="muted">Choisis un thème. Les questions déjà posées ne reviennent qu'une fois tout le thème joué.</p><button class="pick" data-act="quiGo" data-v=""><span class="t"><b>Tout mélanger</b><br><span class="small muted">${left(QUI)} questions pas encore jouées sur ${QUI.length}</span></span><span>›</span></button>${QUI_THEMES.map(([k,l])=>`<button class="pick" data-act="quiGo" data-v="${k}"><span class="t"><b>${l}</b><br><span class="small muted">${left(QUIT[k])} pas encore jouées sur ${QUIT[k].length}</span></span><span>›</span></button>`).join("")}`)},
+  quiGo:d=>{S.quiTheme=d.v||null;close();startGame("qui")},
+  trendOpen:d=>{S.trendId=d.id;render()},
+  trendPlay:d=>{const t=TRENDS.find(x=>x.id===d.id);S.trendId=t.id;
+    if(t.k==="duel")startGame("trend");
+    else if(t.k==="paint"){S.paint={step:0,img:[]};S.pen=PENS[0];go("paint")}
+    else if(t.k==="mash"){S.mash=null;mashRoll();go("mash")}
+    else{S.mi=0;if(S.mt){clearInterval(S.mt);S.mt=null}go("montage")}},
+  pen:(d,b)=>{S.pen=d.c;b.parentNode.querySelectorAll(".sw").forEach(x=>x.classList.toggle("on",x===b))},
+  paintDone:()=>{const P=S.paint;P.img[P.step===0?0:1]=document.getElementById("cv").toDataURL("image/jpeg",.7);P.step++;S.pen=PENS[0];render()},
+  paintNext:()=>{S.paint.step=2;render()},
+  paintKeep:()=>{const P=S.paint;D.souvenirs.push({id:uid(),t:"Paint your partner",date:TODAY,place:"",city:"",e:[{text:`${D.names[1]} vu par ${D.names[0]}`,photo:P.img[0]},{text:`${D.names[0]} vu par ${D.names[1]}`,photo:P.img[1]}]});save();toast("Ajouté à vos souvenirs")},
+  mashRe:()=>{mashRoll();render()},
+  mashPlan:()=>{const M=S.mash,s=freeSlots(14).find(x=>x.e-x.s>=180)||freeSlots(14)[0];if(!s)return toast("Aucun créneau libre à deux en vue");A.slot({date:s.date,s:s.s,e:s.e});const c=document.getElementById("slC"),dd=document.getElementById("slD");if(c)c.value=`Date M.A.S.H. : ${M.r}, ${M.a}, ${M.d}`;if(dd)dd.selectedIndex=dd.options.length-1},
+  vidCap:d=>sheet(`<h2>Capsule vidéo</h2><p class="muted">Filmez votre version de « ${esc(d.t)} ». La vidéo est scellée pour vous deux et reste sur ce téléphone.</p><label for="vF">La vidéo</label><input id="vF" type="file" accept="video/*"><label>À rouvrir dans</label><div class="seg" id="vW"><button data-act="radio" data-v="7">1 semaine</button><button data-act="radio" data-v="30">1 mois</button><button class="on" data-act="radio" data-v="182">6 mois</button><button data-act="radio" data-v="365">1 an</button></div><label for="vM">Un petit mot (facultatif)</label><input id="vM" placeholder="Ex. notre première trend"><button class="btn full" style="margin-top:14px" data-act="vidSave" data-t="${esc(d.t)}">Sceller la vidéo</button>`),
+  vidSave:async(d,b)=>{const f=document.getElementById("vF").files[0];if(!f)return toast("Choisis ou filme une vidéo");if(CLOUD&&f.size>50e6)return toast("Vidéo trop lourde : 50 Mo max (environ 1 minute)");if(f.size>400e6)return toast("Vidéo trop lourde, garde-la sous 400 Mo");b.disabled=true;b.textContent="Enregistrement…";const id=uid(),days=+document.querySelector("#vW .on").dataset.v;
+    try{if(CLOUD){const up=await sb.storage.from("videos").upload(`${C.meta.cid}/${id}`,f,{contentType:f.type||"video/mp4"});if(up.error)throw up.error}else await idb.put(id,f);D.capsules.push({id:uid(),from:ME(),to:2,cloud:CLOUD||undefined,msg:val("vM")||`Notre version de « ${d.t} »`,mode:"date",date:iso(addDays(new Date(),days)),vid:id,opened:false});save();close();toast("Vidéo scellée, rendez-vous le "+fr(iso(addDays(new Date(),days)),{day:"numeric",month:"long"}))}
+    catch(e){b.disabled=false;b.textContent="Sceller la vidéo";toast(CLOUD?"Envoi impossible, vérifie ta connexion":"Impossible d'enregistrer la vidéo sur ce navigateur")}},
+  hotOk:d=>{S.hotCfg.ok[+d.p]=!S.hotCfg.ok[+d.p];render()},
+  hotLvl:d=>{(S.hotCfg||(S.hotCfg={ok:[false,false],lvl:"hot",mode:"mix",where:"far"})).lvl=d.v;render()},
+  hotWhere:d=>{S.hotCfg.where=d.v;render()},
+  hfDraw:()=>{const lvl=S.hotCfg.lvl,used=new Set(D.hotLog.map(c=>c.t)),pool=[...HOT[lvl].q,...FAR[lvl]].filter(t=>!used.has(t));const t=shuffle(pool.length?pool:[...HOT[lvl].q,...FAR[lvl]])[0];D.hotLog.push({id:uid(),lvl,t,date:TODAY,a:[null,null]});save();render()},
+  hfSend:d=>{const t=val("hfA");if(!t)return toast("Écris ta réponse ou utilise le joker");const c=D.hotLog.find(x=>x.id===d.id);c.a[ME()]={t};save();toast(c.a[OT()]?"Sa réponse est dévoilée":"Envoyé. "+D.names[OT()]+" a une carte qui l'attend");render()},
+  hfJoker:d=>{const c=D.hotLog.find(x=>x.id===d.id);c.a[ME()]={j:true};save();render()},hotMode:d=>{S.hotCfg.mode=d.v;render()},
+  hotStart:()=>{const H=S.hotCfg;if(!H||!H.ok[0]||!H.ok[1])return go("hotGate");if(H.where==="far")return go("hotFar");const src=HOT[H.lvl];let deck=shuffle([...src.q.map(t=>({k:"Question",t})),...(H.mode==="mix"?src.d.map(t=>({k:"Défi",t})):[])]);const last=deck.findIndex(c=>c.t.startsWith("Dernière carte"));if(last>=0)deck.push(deck.splice(last,1)[0]);S.hot={lvl:H.lvl,deck,i:0,done:0,jok:0};go("hot")},
+  hotNext:()=>{S.hot.done++;S.hot.i++;render()},
+  hotJoker:()=>{S.hot.jok++;S.hot.i++;render()},
+  hotUp:()=>{S.hotCfg.lvl="plus";A.hotStart()},
+  envStart:d=>{S.env={p:+d.p,i:0,ans:[]};render()},
+  envAns:d=>{const V=S.env;V.ans[V.i]=+d.v;V.i++;if(V.i<ENVIES.length)return render();D.envies[V.p]=V.ans;save();if(CLOUD){S.env=null;return render()}S.env=D.envies[1-V.p]?null:{pass:true,p:1-V.p};render()},
+  envGo:()=>{S.env={p:S.env.p,i:0,ans:[]};render()},
+  envReset:()=>{if(CLOUD){D.envies[ME()]=null;S.env=null;save();return render()}D.envies=[null,null];S.env=null;save();render()},
+  wTab:d=>{S.wTab=d.v;render()},
+  demo:()=>{try{localStorage.setItem("nd-mode","demo")}catch(e){}location.href=location.pathname},
+  wCreate:async(d,b)=>{const n=val("wN"),p=val("wP");if(!n)return toast(ERR.name);if(!/^\d{4}$/.test(p))return toast(ERR.pin);if(p!==val("wP2"))return toast("Les deux codes secrets ne sont pas pareils");
+    b.disabled=true;b.textContent="Création…";
+    try{await ensureAuth();const r=await sb.rpc("create_couple",{p_name:n,p_pin:p});if(r.error)throw r.error;await startCloud();D.ideas=seed().ideas;D.league=[{id:uid(),n:`${D.names[0]} & ${D.names[1]}`,pts:0}];save();S.view="invite";render()}
+    catch(e){b.disabled=false;b.textContent="Créer notre couple";toast(errMsg(e))}},
+  wJoin:async(d,b)=>{const c=val("wC").toUpperCase(),n=val("wN"),p=val("wP");if(!c)return toast("Entre votre code de couple");if(!n)return toast(ERR.name);if(!/^\d{4}$/.test(p))return toast(ERR.pin);
+    b.disabled=true;b.textContent="Connexion…";
+    try{await ensureAuth();const r=await sb.rpc("join_couple",{p_code:c,p_name:n,p_pin:p});if(r.error)throw r.error;await startCloud();history.replaceState(null,"",location.pathname);S.tab="today";S.view="today";render();toast(`Bienvenue ${D.names[D.me]}`)}
+    catch(e){b.disabled=false;b.textContent="C'est parti";toast(errMsg(e))}},
+  invCopy:async()=>{try{await navigator.clipboard.writeText(inviteLink());toast("Lien copié")}catch(e){sheet(`<h2>Le lien</h2><p style="overflow-wrap:anywhere">${esc(inviteLink())}</p>`)}},
+  invShare:async()=>{const t=`Rejoins-moi sur Nous Deux 💛 Notre code : ${D.code}`;try{if(navigator.share)await navigator.share({title:"Nous Deux",text:t,url:inviteLink()});else A.invCopy()}catch(e){}},
+  invDone:()=>{S.tab="today";go("today")},
+  logout:()=>sheet(`<h2>Se déconnecter de ce téléphone ?</h2><p class="muted">Vos données restent en sécurité. Tu pourras revenir avec votre code de couple, ton prénom et ton code secret.</p><div class="grid2" style="margin-top:14px"><button class="btn ghost" data-act="close">Annuler</button><button class="btn" data-act="logoutOk">Se déconnecter</button></div>`),
+  logoutOk:async()=>{try{await sb.auth.signOut()}catch(e){}try{localStorage.removeItem("nd-cloud")}catch(e){}location.href=location.pathname},
+  goCloud:()=>{try{localStorage.removeItem("nd-mode")}catch(e){}location.href=location.pathname},
+  renameMe:async()=>{const n=val("myN");if(!n)return toast(ERR.name);const r=await sb.rpc("rename_me",{p_name:n});if(r.error||!r.data)return toast(errMsg(r.error));C.meta.names[D.me]=n;D.names[D.me]=n;keepCache();toast("Enregistré");render()},
+  wipeCloud:()=>sheet(`<h2>Tout effacer pour vous deux ?</h2><p class="muted">L'agenda, les tâches, les jeux, les souvenirs et les capsules seront supprimés sur vos deux téléphones. Impossible de revenir en arrière.</p><div class="grid2" style="margin-top:14px"><button class="btn ghost" data-act="close">Annuler</button><button class="btn" data-act="wipeCloudOk">Tout effacer</button></div>`),
+  wipeCloudOk:async()=>{const r=await sb.rpc("wipe_couple");if(r.error)return toast(errMsg(r.error));C.base={};C.since=null;D=unflatten({},C.meta);keepCache();close();S.tab="today";go("today");toast("C'est fait")},
+  wipe:d=>sheet(`<h2>${d.k==="empty"?"Tout effacer ?":"Remettre l'exemple ?"}</h2><p class="muted">Toutes les données de ce téléphone seront remplacées. Impossible de revenir en arrière.</p><div class="grid2" style="margin-top:14px"><button class="btn ghost" data-act="close">Annuler</button><button class="btn" data-act="wipeOk" data-k="${d.k}">Confirmer</button></div>`),
+  wipeOk:d=>{const s=seed();if(d.k==="empty"){Object.assign(s,{sample:false,busy:[],ideas:s.ideas,moments:[],tasks:[],lists:{courses:[],films:[],restos:[],cadeaux:[]},thumbs:[],scores:{qui:[],connais:[],trend:[]},bets:[],bons:[],souvenirs:[],capsules:[],dates:[],league:[{id:uid(),n:`${D.names[0]} & ${D.names[1]}`,pts:0}],chooser:[]});s.names=D.names.slice()}D=s;D.envies=[null,null];D.hotLog=[];save();close();S.tab="today";go("today");toast("C'est fait")}
+};
+function finish(){
+  const G=S.G;
+  if(G.kind==="party"){G.couples.forEach((c,i)=>{const n=`${c[0]} & ${c[1]}`;let l=D.league.find(x=>x.n.toLowerCase()===n.toLowerCase());if(!l){l={id:uid(),n,pts:0};D.league.push(l)}l.pts+=G.scores[i]})}
+  else D.scores[G.kind].push(Math.round(G.scores[0]/G.nq*100));
+  save();go("gameEnd");
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const f=A[b.dataset.act];if(f){e.preventDefault();f(b.dataset,b)}});
+document.addEventListener("input",e=>{const t=e.target;if(t.dataset.pc!=null)S.pc[+t.dataset.pc][+t.dataset.pp]=t.value});
+document.addEventListener("change",e=>{if(e.target.id==="mF"&&e.target.files[0]){resizePhoto(e.target.files[0],u=>{S.memPhoto=u;const p=document.getElementById("mPrev");if(p)p.innerHTML=u?`<img class="photo" style="margin-top:10px" src="${u}" alt="Aperçu">`:"<p class='small no'>Photo illisible</p>"})}});
+document.addEventListener("keydown",e=>{if(e.key!=="Enter")return;const id=e.target.id;if(id==="wIn")A.wordTry();else if(id==="liIn")A.liAdd();else if(id==="gIn")A.drawCheck();else if(id==="lgN")A.lgAdd()});
+{const q=new URLSearchParams(location.search).get("join");if(q)S.wJoin=q.toUpperCase().slice(0,20)}
+if(CLOUD){
+  if(!C||!C.meta||S.wJoin)S.view="welcome";
+  render();
+  sb.auth.getSession().then(async r=>{
+    if(!r.data.session){if(S.view!=="welcome"){C=null;S.view="welcome";render()}return}
+    if(S.wJoin)return;
+    if(!C||!C.meta){const m=await sb.rpc("my_couple");if(m.data){C={base:{},since:null,meta:m.data};D=unflatten({},C.meta);S.view="today";render()}else return}
+    sync();
+  });
+  setInterval(()=>{if(document.visibilityState==="visible"&&C&&C.meta)sync()},15000);
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&C&&C.meta)sync()});
+}else render();
+if("serviceWorker" in navigator&&location.protocol==="https:"&&!/claude|anthropic|usercontent/.test(location.host))navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
