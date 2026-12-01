@@ -263,8 +263,8 @@ function seed(){
 const CFG=window.ND_CONFIG||{};
 const CLOUD=!!(CFG.url&&CFG.key&&window.supabase&&window.supabase.createClient)&&(()=>{try{return localStorage.getItem("nd-mode")!=="demo"}catch(e){return true}})();
 const sb=CLOUD?window.supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true}}):null;
-const COLLS=["busy","ideas","moments","tasks","bets","bons","souvenirs","capsules","dates","league","hotLog","thumbs","chooser","duels"];
-function emptyD(){return {duels:[],v:2,names:["Moi","Partenaire"],me:0,code:"",sample:false,busy:[],ideas:[],moments:[],checkin:{},tasks:[],lists:{courses:[],films:[],restos:[],cadeaux:[]},thumbs:[],scores:{qui:[],connais:[],trend:[]},word:null,bets:[],bons:[],souvenirs:[],capsules:[],dates:[],league:[],chooser:[],envies:[null,null],hotLog:[],seen:{}}}
+const COLLS=["busy","ideas","moments","tasks","bets","bons","souvenirs","capsules","dates","league","hotLog","thumbs","chooser","duels","draws","paints","mashes"];
+function emptyD(){return {duels:[],draws:[],paints:[],mashes:[],v:2,names:["Moi","Partenaire"],me:0,code:"",sample:false,busy:[],ideas:[],moments:[],checkin:{},tasks:[],lists:{courses:[],films:[],restos:[],cadeaux:[]},thumbs:[],scores:{qui:[],connais:[],trend:[]},word:null,bets:[],bons:[],souvenirs:[],capsules:[],dates:[],league:[],chooser:[],envies:[null,null],hotLog:[],seen:{}}}
 function flatten(x){
   const f={};
   COLLS.forEach(c=>(x[c]||[]).forEach(it=>{if(!it.id)it.id=uid();f[`a:${c}/${it.id}`]=it}));
@@ -295,6 +295,7 @@ else{try{D=JSON.parse(localStorage.getItem("nousdeux"))}catch(e){}if(!D||D.v!==2
 if(!D.envies)D.envies=[null,null];
 if(!D.hotLog)D.hotLog=[];
 if(!D.duels)D.duels=[];
+if(!D.draws)D.draws=[];if(!D.paints)D.paints=[];if(!D.mashes)D.mashes=[];
 const J=JSON.stringify;
 const keepCache=()=>{if(!C)return;try{C.local=flatten(D);localStorage.setItem("nd-cloud",J(C))}catch(e){}};
 const ownKey=k=>/^(a|l):/.test(k)||(/^(ev|ck|w):/.test(k)&&k.endsWith(":"+D.me));
@@ -329,7 +330,7 @@ async function sync(){
   finally{syncing=false;if(again){again=false;schedSync(300)}}
 }
 function softRender(){
-  const busy=document.querySelector(".sheet")||["INPUT","TEXTAREA","SELECT"].includes(document.activeElement&&document.activeElement.tagName)||["game","draw","paint","hot","montage","welcome","invite"].includes(S.view);
+  const busy=document.querySelector(".sheet")||["INPUT","TEXTAREA","SELECT"].includes(document.activeElement&&document.activeElement.tagName)||document.getElementById("cv")||["game","hot","montage","welcome","invite"].includes(S.view);
   if(busy){S.pendingRender=true;return}
   render();
 }
@@ -491,6 +492,23 @@ function vCheckin(){
 
 function vGames(){
   const ws=wordState();
+  if(CLOUD){const gs=D.draws.filter(x=>x.by!==ME()&&x.guess==null).length,p=curPaint(),pw=p&&typeof p.img[ME()]!=="string"&&!!p.img[OT()],hw=D.hotLog.filter(c=>!c.a[ME()]&&c.a[OT()]).length;
+  return `${head("Jeux")}
+  ${remoteSection()}
+  <section class="slot"><p class="when">Jeu du jour</p><p class="what">Le mot du jour</p><p class="meta">Le même mot pour vous deux, chacun sur son téléphone. Celui qui le trouve en moins d'essais gagne.</p><div class="row"><button class="btn grow" data-act="go" data-v="word">${ws.p[ME()].done?"Voir le résultat":"Jouer"}</button></div></section>
+  ${tile("pen","#b8f0d8","Dessine, je devine",gs?`${N(OT())} t'a envoyé ${gs} dessin${gs>1?"s":""} à deviner !`:"Envoie un dessin, l'autre devine sur son téléphone","go","data-v=rdraw")}
+  ${tile("chat","#ffb3c7","Trend : "+esc(TRENDS[0].t),pw?`${N(OT())} t'a dessiné·e, à ton tour !`:"La trend de la semaine, à distance","go","data-v=trend")}
+  ${tile("flag","#ffcf9e","Paris & bons","Pariez des gages, offrez-vous des bons","go","data-v=bets")}
+  <h2 class="onbg" style="margin-top:6px">Rien que vous deux</h2>
+  ${tile("heart","#ff3d6e","Soirée hot à distance",hw?`${N(OT())} t'attend sur ${hw} carte${hw>1?"s":""}`:"Chacun répond par écrit, réponses dévoilées à deux","hotGo")}
+  ${tile("lock","#ffb3c7","Nos envies","Seuls vos points communs s'affichent","go","data-v=envies")}
+  <details class="card" style="padding:14px 18px"><summary style="cursor:pointer;font-weight:700;min-height:32px">Quand vous êtes ensemble</summary><div style="display:grid;gap:10px;margin-top:12px">
+  ${tile("dice","#ffd23f","Qui de nous deux ?","Sur un seul téléphone qu'on se passe","quiPick")}
+  ${tile("heart","#cfdcff","Tu me connais vraiment ?","Sur un seul téléphone","start","data-k=connais")}
+  ${tile("pen","#b8f0d8","Dessine, je devine","Sur un seul téléphone","drawStart")}
+  ${tile("heart","#ff3d6e","Soirée hot ensemble","Questions et défis en face à face","hotNear")}
+  ${tile("cup","#ff9f6e","Soirée entre couples","2 à 4 couples, un téléphone au milieu","go","data-v=party")}
+  ${tile("star","#c69cff","La ligue des couples","Classement entre couples potes et défis","go","data-v=league")}</div></details>`}
   return `${head("Jeux")}
   ${remoteSection()}
   <h2 class="onbg" style="margin-top:6px">Ensemble</h2>
@@ -723,11 +741,15 @@ function vPaint(){
 }
 function mashRoll(){
   const restos=D.lists.restos.filter(x=>!x.done).map(x=>x.t),acts=D.ideas.filter(i=>!/resto|brunch/i.test(i.t)).map(i=>i.t);
-  S.mash={r:shuffle(restos.length?restos:["Pizzeria du coin","Sushi","Burger maison"])[0],a:shuffle(acts.length?acts:["Balade","Ciné"])[0],d:shuffle(DESSERTS)[0],rr:S.mash?S.mash.rr+1:0};
+  const pickd={r:shuffle(restos.length?restos:["Pizzeria du coin","Sushi","Burger maison"])[0],a:shuffle(acts.length?acts:["Balade","Ciné"])[0],d:shuffle(DESSERTS)[0]};
+  if(CLOUD){const cur=curMash();if(cur&&cur.rr<1){Object.assign(cur,pickd,{rr:cur.rr+1,by:ME(),at:Date.now()});S.mash=cur}else{const m={id:uid(),...pickd,rr:0,by:ME(),at:Date.now()};D.mashes.push(m);S.mash=m}save();notify("mash");return}
+  S.mash={...pickd,rr:S.mash?S.mash.rr+1:0};
 }
+const curMash=()=>D.mashes.slice().sort((a,b)=>b.at-a.at).find(m=>Date.now()-m.at<7*864e5);
 function vMash(){
-  const M=S.mash;
-  return `${head("Date Night M.A.S.H.","trend")}<section class="card pop"><p class="muted">Le hasard a parlé. Règle du jeu : un seul relancer, ensuite pas le droit de refuser.</p>
+  if(CLOUD)S.mash=curMash()||S.mash;
+  const M=S.mash;if(!M){mashRoll();return vMash()}
+  return `${head("Date Night M.A.S.H.","trend")}<section class="card pop"><p class="muted">${CLOUD&&M.by!=null?`Tiré par ${N(M.by)} · `:""}Le hasard a parlé. Règle du jeu : un seul relancer, ensuite pas le droit de refuser.${CLOUD?` ${N(OT())} voit la même soirée sur son téléphone.`:""}</p>
   <div class="mash"><div style="background:#ffd23f"><small>Le resto</small><b>${esc(M.r)}</b></div><div style="background:#cfdcff"><small>L'activité</small><b>${esc(M.a)}</b></div><div style="background:#ffb3c7"><small>Le dessert</small><b>${esc(M.d)}</b></div></div>
   <div class="grid2"><button class="btn ghost" data-act="mashRe" ${M.rr>=1?"disabled":""}>${M.rr>=1?"Plus de relancer":"Relancer (1 fois)"}</button><button class="btn" data-act="mashPlan">Caler la soirée</button></div>
   <button class="btn ghost full" data-act="vidCap" data-t="Date Night M.A.S.H.">Filmer notre version</button></section>`;
@@ -749,16 +771,17 @@ function vMontage(){
 
 /* ---------- soirée hot ---------- */
 function vHotGate(){
-  const H=S.hotCfg||(S.hotCfg={ok:[false,false],lvl:"hot",mode:"mix",where:"near"});
+  const H=S.hotCfg||(S.hotCfg={ok:[false,false],lvl:"hot",mode:"mix",where:CLOUD?"far":"near"});
+  const far=H.where==="far"&&CLOUD,canGo=far?H.ok[ME()]:H.ok[0]&&H.ok[1];
   const wait=D.hotLog.filter(c=>!c.a[ME()]&&c.a[OT()]).length;
   return `${head("Soirée hot","games")}<div class="spicy" style="display:grid;gap:14px">
   <section class="card pop"><h2>Rien que vous deux</h2><p class="muted" style="margin-top:6px">Des questions et des défis pour se découvrir et pimenter la soirée. Chacun peut passer n'importe quelle carte avec le joker, sans se justifier. Et on peut tout arrêter à tout moment.</p>
-  ${[0,1].map(p=>`<button class="consent ${H.ok[p]?"on":""}" data-act="hotOk" data-p="${p}"><span class="box">${H.ok[p]?"✓":""}</span><span><b>${N(p)}</b> : j'ai 18 ans ou plus et j'ai envie de jouer</span></button>`).join("")}
+  ${(far?[ME()]:[0,1]).map(p=>`<button class="consent ${H.ok[p]?"on":""}" data-act="hotOk" data-p="${p}"><span class="box">${H.ok[p]?"✓":""}</span><span><b>${N(p)}</b> : j'ai 18 ans ou plus et j'ai envie de jouer</span></button>`).join("")}
   <label>Vous êtes</label><div class="seg"><button class="${H.where==="near"?"on":""}" data-act="hotWhere" data-v="near">Ensemble</button><button class="${H.where==="far"?"on":""}" data-act="hotWhere" data-v="far">À distance${wait?` (${wait})`:""}</button></div>
   ${H.where==="far"?`<p class="small muted">Chacun écrit sa réponse sur son téléphone. Celle de l'autre se dévoile seulement quand tu as écrit la tienne. Parfait pour faire monter l'envie avant de se retrouver.</p>`:""}
   <label>Niveau</label><div class="seg"><button class="${H.lvl==="hot"?"on":""}" data-act="hotLvl" data-v="hot">Hot</button><button class="${H.lvl==="plus"?"on":""}" data-act="hotLvl" data-v="plus">Hot++</button></div>
   ${H.where==="near"?`<label>Cartes</label><div class="seg"><button class="${H.mode==="q"?"on":""}" data-act="hotMode" data-v="q">Questions</button><button class="${H.mode==="mix"?"on":""}" data-act="hotMode" data-v="mix">Questions + défis</button></div>`:""}
-  <button class="btn full" data-act="hotStart" ${H.ok[0]&&H.ok[1]?"":"disabled"}>Commencer</button></section>
+  ${far?`<p class="small muted">${N(OT())} confirme de son côté, sur son téléphone.</p>`:""}<button class="btn full" data-act="hotStart" ${canGo?"":"disabled"}>Commencer</button></section>
   ${tile("lock","#ffb3c7","Nos envies","Oui, peut-être, non : seuls vos points communs s'affichent","go","data-v=envies")}</div>`;
 }
 function vHot(){
@@ -843,6 +866,31 @@ function vRduel(){
   ${typeof du.a[OT()][i]!=="undefined"&&du.a[OT()][i]!=null?`<p class="small onbg" style="text-align:center">${N(OT())} a déjà répondu à cette question.</p>`:""}`;
 }
 
+/* ---------- dessin et portraits à distance ---------- */
+const drawOk=x=>x.word&&x.guess!=null&&normalize(x.guess)===normalize(x.word);
+function vRdraw(){
+  const me=ME(),toGuess=D.draws.filter(x=>x.by!==me&&x.guess==null).sort((a,b)=>a.at-b.at),mineWait=D.draws.filter(x=>x.by===me&&x.guess==null),done=D.draws.filter(x=>x.guess!=null).sort((a,b)=>b.at-a.at);
+  const pts=p=>D.draws.filter(x=>x.by!==p&&drawOk(x)).length,g=toGuess[0];
+  return `${head("Dessine, je devine","games")}
+  ${g?`<section class="card pop"><p class="muted small">${N(g.by)} t'a dessiné quelque chose. Une seule chance !</p><img class="photo" style="aspect-ratio:1;background:#fff" src="${g.img}" alt="Dessin de ${N(g.by)}"><div class="row"><input id="rgIn" class="grow" placeholder="Ta réponse" autocomplete="off"><button class="btn" data-act="rgSend" data-id="${g.id}">Valider</button></div></section>`:""}
+  <section class="slot"><p class="when">Score · ${N(0)} ${pts(0)} – ${pts(1)} ${N(1)}</p><p class="what">Dessine pour ${N(OT())}</p><p class="meta">Tu reçois un mot secret, tu le dessines et tu l'envoies. ${N(OT())} devine sur son téléphone.</p><div class="row"><button class="btn grow" data-act="rdrawNew">Dessiner</button></div></section>
+  ${mineWait.length?`<section class="card"><h3>En attente</h3><ul class="items">${mineWait.map(x=>`<li><img src="${x.img}" alt="" style="width:56px;height:56px;border-radius:10px;background:#fff;object-fit:cover"><span class="t">« ${esc(x.word)} »<br><span class="small muted">${N(OT())} n'a pas encore deviné</span></span></li>`).join("")}</ul></section>`:""}
+  ${done.length?`<section class="card"><h3>Déjà joués</h3><ul class="items">${done.slice(0,12).map(x=>`<li><img src="${x.img}" alt="" style="width:56px;height:56px;border-radius:10px;background:#fff;object-fit:cover"><span class="t"><b>${esc(x.word||"…")}</b><br><span class="small muted">${N(x.by)} a dessiné · ${N(1-x.by)} a répondu « ${esc(x.guess)} »</span></span><b class="${drawOk(x)?"ok":"no"}">${x.word?(drawOk(x)?"✓":"✗"):""}</b></li>`).join("")}</ul></section>`:""}`;
+}
+function vRdrawPad(){
+  const P=S.rdp;
+  return `${head("Dessine, je devine","rdraw")}<section class="card pop"><p class="muted small">Dessine sans écrire de lettres :</p><h2>${esc(P.word)}</h2><canvas class="draw" id="cv" width="600" height="600" aria-label="Zone de dessin"></canvas>${pens()}<div class="row"><button class="btn ghost" data-act="drawClear">Effacer</button><button class="btn grow" data-act="rdrawSend">Envoyer à ${N(OT())}</button></div></section>`;
+}
+const curPaint=()=>D.paints.slice().sort((a,b)=>b.at-a.at)[0];
+function vRpaint(){
+  const me=ME(),p=curPaint(),h=head("Paint your partner","trend"),has=v=>typeof v==="string";
+  if(!p||(has(p.img[0])&&has(p.img[1])&&S.rpNew))return `${h}<section class="card pop"><p class="muted">Chacun dessine l'autre de son côté, sans regarder. Les deux portraits se dévoilent quand vous avez fini tous les deux.</p><canvas class="draw" id="cv" width="600" height="600" aria-label="Zone de dessin"></canvas>${pens()}<div class="row"><button class="btn ghost" data-act="drawClear">Effacer</button><button class="btn grow" data-act="rpaintSend">J'ai fini le portrait de ${N(OT())}</button></div></section>`;
+  if(!has(p.img[me]))return `${h}<section class="card pop"><p class="muted">${p.img[1-me]?`${N(OT())} t'a déjà dessiné·e ! À ton tour : dessine ${N(OT())}.`:`Dessine ${N(OT())}, sans tricher.`}</p><canvas class="draw" id="cv" width="600" height="600" aria-label="Zone de dessin"></canvas>${pens()}<div class="row"><button class="btn ghost" data-act="drawClear">Effacer</button><button class="btn grow" data-act="rpaintSend">J'ai fini le portrait de ${N(OT())}</button></div></section>`;
+  if(!has(p.img[1-me]))return `${h}<section class="card pass pop"><img class="photo" style="aspect-ratio:1;background:#fff;max-width:220px" src="${p.img[me]}" alt="Ton portrait de ${N(OT())}"><h2>Portrait envoyé</h2><p class="muted">Tu verras comment ${N(OT())} t'a dessiné·e dès qu'il ou elle aura fini.</p></section>`;
+  return `${h}<section class="card pop"><h2>Les portraits</h2><div class="grid2">${[0,1].map(q=>`<div><img class="photo" style="aspect-ratio:1;background:#fff" src="${p.img[q]}" alt="${N(1-q)} dessiné par ${N(q)}"><p class="small" style="text-align:center;margin-top:6px"><b>${N(1-q)}</b> vu par ${N(q)}</p></div>`).join("")}</div>
+  <div class="grid2"><button class="btn ghost" data-act="rpaintKeep">Garder en souvenir</button><button class="btn" data-act="vidCap" data-t="Paint your partner">Filmer notre version</button></div><button class="link" data-act="rpaintAgain">Nouvelle partie</button></section>`;
+}
+
 /* ---------- inscription ---------- */
 const ERR={code_inconnu:"Ce code de couple n'existe pas. Vérifie-le.",mauvais_code_secret:"Prénom ou code secret incorrect.",trop_essais:"Trop d'essais. Réessaie dans 15 minutes.",pin:"Le code secret, c'est 4 chiffres.",name:"Écris ton prénom (20 lettres max).",auth:"Connexion impossible, réessaie."};
 const errMsg=e=>{const m=(e&&e.message)||"";for(const k in ERR)if(m.includes(k))return ERR[k];return /fetch|network/i.test(m)?"Pas de connexion internet.":"Oups, ça n'a pas marché. Réessaie."};
@@ -874,7 +922,7 @@ function vInvite(){
 }
 
 /* ---------- rendu ---------- */
-const VIEWS={today:vToday,agenda:vAgenda,checkin:vCheckin,games:vGames,word:vWord,game:vGame,gameEnd:vGameEnd,party:vParty,league:vLeague,bets:vBets,draw:vDraw,mem:vMem,wrapped:vWrapped,more:vMore,tasks:vTasks,lists:vLists,ideas:vIdeas,capsules:vCaps,dates:vDates,places:vPlaces,settings:vSettings,trend:vTrend,paint:vPaint,mash:vMash,montage:vMontage,hotGate:vHotGate,hot:vHot,hotFar:vHotFar,rduel:vRduel,envies:vEnvies,welcome:vWelcome,invite:vInvite};
+const VIEWS={today:vToday,agenda:vAgenda,checkin:vCheckin,games:vGames,word:vWord,game:vGame,gameEnd:vGameEnd,party:vParty,league:vLeague,bets:vBets,draw:vDraw,mem:vMem,wrapped:vWrapped,more:vMore,tasks:vTasks,lists:vLists,ideas:vIdeas,capsules:vCaps,dates:vDates,places:vPlaces,settings:vSettings,trend:vTrend,paint:vPaint,mash:vMash,montage:vMontage,hotGate:vHotGate,hot:vHot,hotFar:vHotFar,rduel:vRduel,rdraw:vRdraw,rdrawPad:vRdrawPad,rpaint:vRpaint,envies:vEnvies,welcome:vWelcome,invite:vInvite};
 const TABS=[["today","Aujourd'hui","sun"],["agenda","Agenda","cal"],["games","Jeux","game"],["mem","Souvenirs","mem"],["more","Plus","more"]];
 let lastView="";
 function render(){
@@ -997,9 +1045,9 @@ const A={
   quiGo:d=>{S.quiTheme=d.v||null;close();startGame("qui")},
   trendOpen:d=>{S.trendId=d.id;render()},
   trendPlay:d=>{const t=TRENDS.find(x=>x.id===d.id);S.trendId=t.id;
-    if(t.k==="duel")startGame("trend");
-    else if(t.k==="paint"){S.paint={step:0,img:[]};S.pen=PENS[0];go("paint")}
-    else if(t.k==="mash"){S.mash=null;mashRoll();go("mash")}
+    if(t.k==="duel"){if(CLOUD)return A.rdStart({k:"trend"});startGame("trend")}
+    else if(t.k==="paint"){S.pen=PENS[0];if(CLOUD)return go("rpaint");S.paint={step:0,img:[]};go("paint")}
+    else if(t.k==="mash"){if(CLOUD){S.mash=curMash();if(!S.mash)mashRoll();return go("mash")}S.mash=null;mashRoll();go("mash")}
     else{S.mi=0;if(S.mt){clearInterval(S.mt);S.mt=null}go("montage")}},
   pen:(d,b)=>{S.pen=d.c;b.parentNode.querySelectorAll(".sw").forEach(x=>x.classList.toggle("on",x===b))},
   paintDone:()=>{const P=S.paint;P.img[P.step===0?0:1]=document.getElementById("cv").toDataURL("image/jpeg",.7);P.step++;S.pen=PENS[0];render()},
@@ -1017,7 +1065,7 @@ const A={
   hfDraw:()=>{const lvl=S.hotCfg.lvl,used=new Set(D.hotLog.map(c=>c.t)),pool=[...HOT[lvl].q,...FAR[lvl]].filter(t=>!used.has(t));const t=shuffle(pool.length?pool:[...HOT[lvl].q,...FAR[lvl]])[0];D.hotLog.push({id:uid(),lvl,t,date:TODAY,a:[null,null]});save();render()},
   hfSend:d=>{const t=val("hfA");if(!t)return toast("Écris ta réponse ou utilise le joker");const c=D.hotLog.find(x=>x.id===d.id);c.a[ME()]={t};save();notify("hot");toast(c.a[OT()]?"Sa réponse est dévoilée":"Envoyé. "+D.names[OT()]+" a une carte qui l'attend");render()},
   hfJoker:d=>{const c=D.hotLog.find(x=>x.id===d.id);c.a[ME()]={j:true};save();render()},hotMode:d=>{S.hotCfg.mode=d.v;render()},
-  hotStart:()=>{const H=S.hotCfg;if(!H||!H.ok[0]||!H.ok[1])return go("hotGate");if(H.where==="far")return go("hotFar");const src=HOT[H.lvl];let deck=shuffle([...src.q.map(t=>({k:"Question",t})),...(H.mode==="mix"?src.d.map(t=>({k:"Défi",t})):[])]);const last=deck.findIndex(c=>c.t.startsWith("Dernière carte"));if(last>=0)deck.push(deck.splice(last,1)[0]);S.hot={lvl:H.lvl,deck,i:0,done:0,jok:0};go("hot")},
+  hotStart:()=>{const H=S.hotCfg;if(H&&H.where==="far"&&CLOUD){if(!H.ok[ME()])return go("hotGate");return go("hotFar")}if(!H||!H.ok[0]||!H.ok[1])return go("hotGate");if(H.where==="far")return go("hotFar");const src=HOT[H.lvl];let deck=shuffle([...src.q.map(t=>({k:"Question",t})),...(H.mode==="mix"?src.d.map(t=>({k:"Défi",t})):[])]);const last=deck.findIndex(c=>c.t.startsWith("Dernière carte"));if(last>=0)deck.push(deck.splice(last,1)[0]);S.hot={lvl:H.lvl,deck,i:0,done:0,jok:0};go("hot")},
   hotNext:()=>{S.hot.done++;S.hot.i++;render()},
   hotJoker:()=>{S.hot.jok++;S.hot.i++;render()},
   hotUp:()=>{S.hotCfg.lvl="plus";A.hotStart()},
@@ -1041,6 +1089,16 @@ const A={
     render()},
   rdNext:()=>{S.rdShow=null;render()},
   capPreset:d=>{document.getElementById("cQ").value=d.v},
+  hotGo:()=>{S.hotCfg=S.hotCfg||{ok:[false,false],lvl:"hot",mode:"mix",where:"far"};S.hotCfg.where="far";go("hotGate")},
+  hotNear:()=>{S.hotCfg=S.hotCfg||{ok:[false,false],lvl:"hot",mode:"mix",where:"near"};S.hotCfg.where="near";go("hotGate")},
+  rdrawNew:()=>{const used=new Set(D.draws.map(x=>x.word));const pool=DESSINS.filter(w=>!used.has(w));S.rdp={word:shuffle(pool.length?pool:DESSINS)[0]};S.pen=PENS[0];go("rdrawPad")},
+  rdrawSend:()=>{const img=document.getElementById("cv").toDataURL("image/jpeg",.6);D.draws.push({id:uid(),by:ME(),word:S.rdp.word,img,guess:null,at:Date.now()});save();notify("draw");toast(`Envoyé à ${D.names[OT()]}`);go("rdraw")},
+  rgSend:d=>{const g=val("rgIn");if(!g)return toast("Écris ta réponse");const x=D.draws.find(y=>y.id===d.id);x.guess=g;save();notify("drawGuess");if(CLOUD)schedSync(50);toast("Réponse envoyée, le mot va s'afficher");render()},
+  rpaintSend:()=>{const img=document.getElementById("cv").toDataURL("image/jpeg",.6),me=ME();let p=curPaint();const has=v=>typeof v==="string";
+    if(!p||(has(p.img[0])&&has(p.img[1]))){p={id:uid(),at:Date.now(),img:[null,null]};D.paints.push(p)}
+    p.img[me]=img;S.rpNew=false;save();if(CLOUD)schedSync(50);notify(has(p.img[1-me])||p.img[1-me]?"paintDone":"paint");S.pen=PENS[0];render()},
+  rpaintAgain:()=>{S.rpNew=true;render()},
+  rpaintKeep:()=>{const p=curPaint();D.souvenirs.push({id:uid(),t:"Paint your partner",date:TODAY,place:"",city:"",e:[{text:`${D.names[1]} vu par ${D.names[0]}`,photo:p.img[0]},{text:`${D.names[0]} vu par ${D.names[1]}`,photo:p.img[1]}]});save();toast("Ajouté à vos souvenirs")},
   wTab:d=>{S.wTab=d.v;render()},
   pushLater:()=>{S.pushDismiss=true;render()},
   pushOn:async(d,b)=>{const st=pushState();if(st==="install")return go("settings");if(st==="unsupported")return toast("Pas de notifications sur ce navigateur");
@@ -1079,7 +1137,7 @@ function finish(){
 document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const f=A[b.dataset.act];if(f){e.preventDefault();f(b.dataset,b)}});
 document.addEventListener("input",e=>{const t=e.target;if(t.dataset.pc!=null)S.pc[+t.dataset.pc][+t.dataset.pp]=t.value});
 document.addEventListener("change",e=>{if(e.target.id==="mF"&&e.target.files[0]){resizePhoto(e.target.files[0],u=>{S.memPhoto=u;const p=document.getElementById("mPrev");if(p)p.innerHTML=u?`<img class="photo" style="margin-top:10px" src="${u}" alt="Aperçu">`:"<p class='small no'>Photo illisible</p>"})}});
-document.addEventListener("keydown",e=>{if(e.key!=="Enter")return;const id=e.target.id;if(id==="wIn")A.wordTry();else if(id==="liIn")A.liAdd();else if(id==="gIn")A.drawCheck();else if(id==="lgN")A.lgAdd()});
+document.addEventListener("keydown",e=>{if(e.key!=="Enter")return;const id=e.target.id;if(id==="wIn")A.wordTry();else if(id==="liIn")A.liAdd();else if(id==="gIn")A.drawCheck();else if(id==="rgIn"){const b=document.querySelector("[data-act=rgSend]");if(b)A.rgSend(b.dataset)}else if(id==="lgN")A.lgAdd()});
 {const q=new URLSearchParams(location.search).get("join");if(q)S.wJoin=q.toUpperCase().slice(0,20)}
 if(CLOUD){
   if(!C||!C.meta||S.wJoin)S.view="welcome";

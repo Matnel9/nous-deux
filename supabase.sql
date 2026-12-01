@@ -136,14 +136,18 @@ begin
                      and it.k = left(r.k, length(r.k) - 1) || u and not it.deleted) then
         val := '{"hidden":true}';
       end if;
-    elsif r.k like 'a:hotLog/%' or r.k like 'a:souvenirs/%' then
-      declare f text := case when r.k like 'a:hotLog/%' then 'a' else 'e' end;
+    elsif r.k like 'a:hotLog/%' or r.k like 'a:souvenirs/%' or r.k like 'a:paints/%' then
+      declare f text := case when r.k like 'a:hotLog/%' then 'a' when r.k like 'a:paints/%' then 'img' else 'e' end;
       begin
         if coalesce(val -> f -> u, 'null'::jsonb) = 'null'::jsonb
            and coalesce(val -> f -> o, 'null'::jsonb) <> 'null'::jsonb then
           val := jsonb_set(val, array[f, o::text], '{"hidden":true}');
         end if;
       end;
+    elsif r.k like 'a:draws/%' then
+      if coalesce((val ->> 'by')::int, -1) <> u and coalesce(val -> 'guess', 'null'::jsonb) = 'null'::jsonb then
+        val := (val - 'word') || '{"masked":true}';
+      end if;
     elsif r.k like 'a:duels/%' then
       if jsonb_typeof(val -> 'a' -> o) = 'array' then
         val := jsonb_set(val, array['a', o::text], (select coalesce(jsonb_agg(
@@ -186,6 +190,14 @@ begin
         nv := jsonb_set(nv, array['e', o::text], st -> 'e' -> o);
       elsif kv.key like 'a:capsules/%' and nv ? 'masked' then
         nv := st;
+      elsif kv.key like 'a:paints/%' and nv -> 'img' -> o = '{"hidden":true}' then
+        nv := jsonb_set(nv, array['img', o::text], st -> 'img' -> o);
+      elsif kv.key like 'a:draws/%' then
+        if coalesce((st ->> 'by')::int, -1) = u then
+          nv := nv || jsonb_build_object('guess', coalesce(st -> 'guess', 'null'::jsonb));
+        else
+          nv := st || jsonb_build_object('guess', coalesce(nv -> 'guess', 'null'::jsonb));
+        end if;
       elsif kv.key like 'a:duels/%' and jsonb_typeof(nv -> 'a') = 'array' then
         nv := jsonb_set(nv, array['a', o::text], coalesce(st -> 'a' -> o, '[]'::jsonb));
       end if;

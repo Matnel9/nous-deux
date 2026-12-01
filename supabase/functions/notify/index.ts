@@ -30,6 +30,11 @@ const TEXT: Record<string, (n: string) => string> = {
   daily: n => `${n} a fait le défi du jour. À toi !`,
   dailyDone: n => `${n} a fini le défi du jour : vos réponses sont dévoilées`,
   capOpened: n => `${n} a ouvert ta capsule 💌`,
+  draw: n => `${n} t'a envoyé un dessin à deviner ✏️`,
+  drawGuess: n => `${n} a deviné ton dessin, viens voir !`,
+  paint: n => `${n} t'a dessiné·e ! À ton tour de faire son portrait`,
+  paintDone: n => `${n} a fini son portrait : vos dessins sont dévoilés`,
+  mash: n => `${n} a tiré votre soirée au sort 🎲`,
 };
 
 Deno.serve(async (req) => {
