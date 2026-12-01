@@ -496,6 +496,9 @@ function vGames(){
   return `${head("Jeux")}
   ${remoteSection()}
   <section class="slot"><p class="when">Jeu du jour</p><p class="what">Le mot du jour</p><p class="meta">Le même mot pour vous deux, chacun sur son téléphone. Celui qui le trouve en moins d'essais gagne.</p><div class="row"><button class="btn grow" data-act="go" data-v="word">${ws.p[ME()].done?"Voir le résultat":"Jouer"}</button></div></section>
+  ${tile("dice","#ffd23f","Qui de nous deux ?",`${QUI.length} questions en 5 thèmes · ${N(OT())} répond sur son téléphone`,"rdQui")}
+  ${tile("heart","#cfdcff","Tu me connais vraiment ?",`L'un répond pour lui, l'autre devine · ${CONNAIS.length} questions`,"rdStart","data-k=connais")}
+  ${tile("chat","#e0d4ff","Questions absurdes",`${TREND.length} questions des réseaux, en duel`,"rdStart","data-k=trend")}
   ${tile("pen","#b8f0d8","Dessine, je devine",gs?`${N(OT())} t'a envoyé ${gs} dessin${gs>1?"s":""} à deviner !`:"Envoie un dessin, l'autre devine sur son téléphone","go","data-v=rdraw")}
   ${tile("chat","#ffb3c7","Trend : "+esc(TRENDS[0].t),pw?`${N(OT())} t'a dessiné·e, à ton tour !`:"La trend de la semaine, à distance","go","data-v=trend")}
   ${tile("flag","#ffcf9e","Paris & bons","Pariez des gages, offrez-vous des bons","go","data-v=bets")}
@@ -1074,6 +1077,7 @@ const A={
   envGo:()=>{S.env={p:S.env.p,i:0,ans:[]};render()},
   envReset:()=>{if(CLOUD){D.envies[ME()]=null;S.env=null;save();return render()}D.envies=[null,null];S.env=null;save();render()},
   rdDaily:()=>{const du=getDaily(true);save();S.rd=du.id;S.rdShow=null;go("rduel")},
+  rdQui:()=>sheet(`<h2>Qui de nous deux ?</h2><p class="muted">6 questions. ${N(OT())} reçoit une notification et répond sur son téléphone.</p>${[["","Tout mélanger"],...QUI_THEMES].map(([k,l])=>`<button class="pick" data-act="rdStart" data-k="qui" data-t="${k}"><span class="t"><b>${l}</b></span><span>›</span></button>`).join("")}`),
   rdOpen:d=>{S.rd=d.id;S.rdShow=null;go("rduel")},
   rdNew:()=>sheet(`<h2>Lancer un duel à distance</h2><p class="muted">6 questions. ${N(OT())} reçoit une notification et répond sur son téléphone, quand il ou elle veut.</p>
     <label>Qui de nous deux ?</label>${[["","Tout mélanger"],...QUI_THEMES].map(([k,l])=>`<button class="pick" data-act="rdStart" data-k="qui" data-t="${k}"><span class="t"><b>${l}</b></span><span>›</span></button>`).join("")}

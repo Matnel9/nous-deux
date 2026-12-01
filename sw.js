@@ -1,6 +1,6 @@
 /* Nous Deux : garde l'appli disponible avec un réseau faible et affiche les notifications.
    Réseau d'abord, copie locale si pas de connexion. Les données passent toujours par Supabase. */
-const CACHE = "nousdeux-v4";
+const CACHE = "nousdeux-v5";
 const SHELL = ["./", "index.html", "config.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/logo.svg"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== CACHE).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
